@@ -1,0 +1,145 @@
+{
+ "provenance": {
+  "prereg_text_verbatim": {
+   "v5.2.3_src": "Frozen unmodified src/ (module_b SHA 1b798bca..., claim_firewall SHA d6edff2d...)",
+   "v5.2.4_1D_reference": "S1, S2, S3, P1, P2, P3, W1 inherited unchanged from frozen v5.2.4 manifest (a45b63eb...); DB1/DB2 archived as compute-prohibitive / undecidable and retired from official protocol"
+  },
+  "v524_deviation_run_json_sha256_measured": "a45b63eb6e4d9392cc2c2d6f365d58da1371ebd9bc8b0b62ca7bd3fc53b0fe1a",
+  "v524_FREEZE_MANIFEST_json_sha256_measured": "25b91a5fbe6d8d91ec09a6b14ce9389857962583d49a87d037a68895ee0c1588",
+  "a45b63eb_listed_in_v524_manifest_as": [
+   "results/stage1_v524_OC_deviation_run.json"
+  ],
+  "v523_module_b_measured": "1b798bcaadb1ccc6f99cceb9d4505f6cff78ccb1fa7c636edf00cfc740c3a321",
+  "v523_claim_firewall_measured": "d6edff2dd23559eb2fef939dbea14b6b181b63d2dd5be9ac499ccdc4a6271c68",
+  "v524_pdf_sha256_measured": "91829ce637b6bdf6ca36e13afdf94b5c030458cf873b7e1fab16d3b6dabc9fb4",
+  "v523_F1_KS_D_measured_from_v523_results": 0.16699999999999998
+ },
+ "seed_overlap": {
+  "v525_boot_range": [
+   20261201,
+   20261700
+  ],
+  "overlap_count_with_v524": 500,
+  "overlap_count_with_v523": 500,
+  "reused_across_F1_F2_W2": "idx 0..299 identical seeds in all three; idx 300..499 F1 only",
+  "data_seeds_fresh": [
+   525021,
+   525022,
+   525032
+  ]
+ },
+ "W2_replication": {
+  "v525": [
+   202,
+   300,
+   0.6733333333333333
+  ],
+  "v524": [
+   199,
+   300,
+   0.6633333333333333
+  ],
+  "diff": 0.010000000000000009,
+  "fisher_p": 0.8623470051013195,
+  "v525_T_cox": 0.6566666666666666,
+  "v525_T_raw": 0.6933333333333334,
+  "v524_T_cox": 0.65,
+  "v524_T_raw": 0.6733333333333333
+ },
+ "F1_vs_v524": {
+  "v525": [
+   22,
+   500
+  ],
+  "v524": [
+   18,
+   500
+  ],
+  "fisher_p": 0.6288290839366328,
+  "KS_D_v525": 0.030000000000000027,
+  "KS_D_v524": 0.049000000000000044
+ },
+ "joint_strong_power": {
+  "P1": 1.0,
+  "P1_verdicts": {
+   "EPISTEMIC_HOLD_ASCERTAINMENT_UNCONTROLLED": 300
+  },
+  "P2": 1.0,
+  "P2_verdicts": {
+   "EPISTEMIC_HOLD_ASCERTAINMENT_UNCONTROLLED": 300
+  },
+  "F2": 1.0,
+  "F2_CP95": [
+   0.9877790253057065,
+   1.0
+  ],
+  "F2_verdicts": {
+   "M1_PHYSICAL_PHASE_SUPPORTED_CONDITIONAL": 300
+  }
+ },
+ "criteria_recheck": {
+  "F1": {
+   "CP95": [
+    0.027776767285571744,
+    0.06586100032359478
+   ],
+   "intersects_[0.03,0.07]": true,
+   "upper<=0.08": true,
+   "KS_D": 0.030000000000000027,
+   "KS<0.167": true,
+   "fb": 0
+  },
+  "F2": {
+   "power": 1.0,
+   "fb": 0,
+   "M1cond==n_reject": true
+  },
+  "W2": {
+   "power": 0.6733333333333333,
+   "interior": true,
+   "fb": 0
+  },
+  "fallback": {
+   "test_point_k_lam": [
+    0.85,
+    0.2
+   ],
+   "m_val": -7.294,
+   "s_val": 2.013,
+   "eval_m_s": 0.3518,
+   "eval_s_s": 0.345,
+   "fallback_calls_recorded": 2,
+   "pass_lt_5s": true
+  },
+  "runner_verdicts": {
+   "F1_size_calibration": "PASS",
+   "F2_strong_power": "PASS",
+   "W2_weak_power_diagnostics": "PASS",
+   "fallback_safety": "PASS",
+   "joint_strong_power_P1_P2_F2": "PASS"
+  },
+  "note_fallback_code_stricter_than_text": "code requires t<5 s AND fallback_calls==2; text only t<5 s"
+ },
+ "verdict_consistency": {
+  "F1": {
+   "n_reject_Z": 22,
+   "verdicts": {
+    "EXISTING_THEORY_SUFFICIENT": 478,
+    "M1_PHYSICAL_PHASE_SUPPORTED_CONDITIONAL": 22
+   }
+  },
+  "F2": {
+   "n_reject_Z": 300,
+   "verdicts": {
+    "M1_PHYSICAL_PHASE_SUPPORTED_CONDITIONAL": 300
+   }
+  },
+  "W2": {
+   "n_reject_Z": 202,
+   "verdicts": {
+    "M1_PHYSICAL_PHASE_SUPPORTED_CONDITIONAL": 202,
+    "EXISTING_THEORY_SUFFICIENT": 98
+   }
+  }
+ }
+}

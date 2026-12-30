@@ -1,0 +1,532 @@
+{
+  "protocol_version": "CCSRA-CORENO-v5.2.3-audit",
+  "summary": "17/17 PASS (all classes)",
+  "summary_by_class": {
+    "SUPPORTED_STRUCTURAL_GUARD": {
+      "pass": 1,
+      "total": 1
+    },
+    "AUXILIARY_STRING_LINT_ONLY": {
+      "pass": 1,
+      "total": 1
+    },
+    "SUPPORTED_ANALYTICAL": {
+      "pass": 2,
+      "total": 2
+    },
+    "SUPPORTED_MODEL_BEHAVIOR": {
+      "pass": 8,
+      "total": 8
+    },
+    "CONSTITUTIVE_CALIBRATED": {
+      "pass": 1,
+      "total": 1
+    },
+    "EXISTING_THEORY_SUFFICIENT": {
+      "pass": 3,
+      "total": 3
+    },
+    "SUPPORTED_ARITHMETIC": {
+      "pass": 1,
+      "total": 1
+    }
+  },
+  "summary_model_support_gates": "11/11 PASS",
+  "runtime_s": 126.54,
+  "gates": {
+    "FW_structural_type": {
+      "claim": "TypedClaim blocks L5-L6 bidirectionally, rejects free text, and holds uncontrolled BIC",
+      "measured": {
+        "L3_to_L6_blocked": true,
+        "L6_to_L3_blocked": true,
+        "prohibited_pred_blocked": true,
+        "free_text_blocked": true,
+        "benign_well_typed": true,
+        "uncontrolled_bic_hold": true
+      },
+      "pass": true,
+      "class": "SUPPORTED_STRUCTURAL_GUARD"
+    },
+    "FW_aux_text_lint": {
+      "claim": "Auxiliary TextClaimLint blocks known obfuscation regressions and permits benign L2->L3",
+      "measured": {
+        "attacks_blocked": "7/7",
+        "benign_ok": true
+      },
+      "pass": true,
+      "class": "AUXILIARY_STRING_LINT_ONLY (semantic completeness undecidable)"
+    },
+    "A_fold_geometry": {
+      "claim": "beta*w_EE/4 = 2.8125 > 1; exact lower fold h_E,crit = -1.3289",
+      "measured": {
+        "bistability_index": 2.8125,
+        "E_fold_low": 0.09861351404025681,
+        "E_fold_high": 0.9013864859597431,
+        "h_E_crit": -1.3288511357477777
+      },
+      "pass": true,
+      "class": "SUPPORTED_ANALYTICAL"
+    },
+    "A_typeA_fold_jump": {
+      "claim": "Type-A (M0=0.85, D=0) snaps to E_max > 0.99 after B<0.45 (~6.5 s) across 4 solvers",
+      "measured": {
+        "t_B_crit": 6.492,
+        "t_E_jump": 6.612,
+        "E_max": 0.9999,
+        "all_4_solvers_gt_0.99": true
+      },
+      "pass": true,
+      "class": "SUPPORTED_MODEL_BEHAVIOR"
+    },
+    "A_typeB_N3_separation": {
+      "claim": "Type-B (D=0.60) and N3_QUIET (M0=0.35) remain subcritical (Delta_T_ret = 0, E_max < 0.10)",
+      "measured": {
+        "B_E_max": 0.00726,
+        "B_dT_ret": 0.0,
+        "N3_E_max": 0.04016,
+        "N3_dT_ret": 0.0
+      },
+      "pass": true,
+      "class": "SUPPORTED_MODEL_BEHAVIOR"
+    },
+    "A_typeC_subregimes": {
+      "claim": "ODE-integrated C1 (structural) has zero burst & det_G(0)=0; C2 (metabolic only) exhibits brief transient burst",
+      "measured": {
+        "C1_E_max": 0.00385,
+        "C1_detG0": 0.0,
+        "C1_dT_ret": 0.0,
+        "C2_E_max": 0.7799,
+        "C2_t_SD": 1.09
+      },
+      "pass": true,
+      "class": "SUPPORTED_MODEL_BEHAVIOR (hardcoded zero shortcut eliminated)"
+    },
+    "A_phase_cliff_match": {
+      "claim": "2D phase cliff aligns with analytical fold (D_GABA in [0.22, 0.32] at M0=0.85; M0 in [0.40, 0.50] at D=0)",
+      "measured": {
+        "max_D_at_M85": 0.228,
+        "min_M0_at_D0": 0.48,
+        "surge_cells": 87,
+        "m_row_used_for_M85": 0.84
+      },
+      "pass": true,
+      "class": "SUPPORTED_MODEL_BEHAVIOR"
+    },
+    "A_constitutive_metrics_tagged": {
+      "claim": "Calibrated Delta_T_ret, r_max, and Re(lambda) are explicitly documented as constitutive",
+      "measured": {
+        "delta_T_ret_A": 66.2,
+        "r_max_A": 3048.0,
+        "max_true_fold_eig": 32.65,
+        "eig_formula_sup": 32.95
+      },
+      "pass": true,
+      "class": "CONSTITUTIVE_CALIBRATED (not independent proof)"
+    },
+    "B_bistable_ode": {
+      "claim": "Reduced cubic-quintic ODE exhibits 3 fixed points and positive escape/capture barriers",
+      "measured": {
+        "G_c_zero_noise": 0.6,
+        "E0_star": 0.010000476730841474,
+        "E_th_star": 1.6414262784458948,
+        "E_sol_star": 3.035070956886583,
+        "Delta_U_escape": 0.460709559393814,
+        "Delta_U_capture": 0.2980577248519031
+      },
+      "pass": true,
+      "class": "SUPPORTED_ANALYTICAL"
+    },
+    "B_dsnls_grid_independent": {
+      "claim": "Colored-noise 1D dSNLS lock/dissipate and E_floor are grid-independent for Nx=128..4096 (no UV nucleation)",
+      "measured": {
+        "nx_sweep": {
+          "128": {
+            "E_sup": 3.677,
+            "E_sub": 0.0528,
+            "floor": 0.0542,
+            "lock_sup": true,
+            "lock_sub": false
+          },
+          "256": {
+            "E_sup": 3.532,
+            "E_sub": 0.0464,
+            "floor": 0.0542,
+            "lock_sup": true,
+            "lock_sub": false
+          },
+          "512": {
+            "E_sup": 3.526,
+            "E_sub": 0.052,
+            "floor": 0.0542,
+            "lock_sup": true,
+            "lock_sub": false
+          },
+          "1024": {
+            "E_sup": 3.55,
+            "E_sub": 0.0451,
+            "floor": 0.0542,
+            "lock_sup": true,
+            "lock_sub": false
+          },
+          "2048": {
+            "E_sup": 3.478,
+            "E_sub": 0.0494,
+            "floor": 0.0542,
+            "lock_sup": true,
+            "lock_sub": false
+          },
+          "4096": {
+            "E_sup": 3.534,
+            "E_sub": 0.0441,
+            "floor": 0.0542,
+            "lock_sup": true,
+            "lock_sub": false
+          }
+        },
+        "Nx4096_no_impulse": {
+          "E_final": 0.0435,
+          "locked": false
+        }
+      },
+      "pass": true,
+      "class": "SUPPORTED_MODEL_BEHAVIOR"
+    },
+    "B_dsnls_adaptive_rk4_no_overflow": {
+      "claim": "Adaptive RK4 integrates up to I0=16, omega=4 with zero overflow/NaN; dissipative area varies with omega",
+      "measured": {
+        "boundary": [
+          {
+            "omega": 0.5,
+            "I0_crit": 0.618194580078125,
+            "area_crit": 3.884231102524929,
+            "bracketed": true,
+            "all_finite": true
+          },
+          {
+            "omega": 1.0,
+            "I0_crit": 0.7558479309082031,
+            "area_crit": 2.3745663069722567,
+            "bracketed": true,
+            "all_finite": true
+          },
+          {
+            "omega": 2.0,
+            "I0_crit": 1.0692245483398435,
+            "area_crit": 1.6795339930511584,
+            "bracketed": true,
+            "all_finite": true
+          },
+          {
+            "omega": 4.0,
+            "I0_crit": 1.795018005371094,
+            "area_crit": 1.4098038446838081,
+            "bracketed": true,
+            "all_finite": true
+          }
+        ],
+        "overflow_warnings": 0
+      },
+      "pass": true,
+      "class": "SUPPORTED_MODEL_BEHAVIOR (conservative ZS prediction formally retracted)"
+    },
+    "B_dsnls_seed_robustness": {
+      "claim": "Supercritical locks 10/10 and subcritical dissipates 0/10 across seeds",
+      "measured": {
+        "sup_locked": 10,
+        "sub_locked": 0
+      },
+      "pass": true,
+      "class": "SUPPORTED_MODEL_BEHAVIOR"
+    },
+    "B_receptor_pitchfork_capture": {
+      "claim": "O(N) spherical-saturation Receptor B: Gamma<=1 capture 0%; Gamma>=4 capture >=90% across 10 master seeds",
+      "measured": {
+        "default_table": [
+          [
+            0.0,
+            0.0,
+            0.0029,
+            0.0
+          ],
+          [
+            0.5,
+            0.214,
+            0.0034,
+            0.0
+          ],
+          [
+            1.0,
+            0.413,
+            0.0038,
+            0.0
+          ],
+          [
+            2.0,
+            0.731,
+            0.0055,
+            0.0
+          ],
+          [
+            4.0,
+            1.036,
+            0.2583,
+            100.0
+          ],
+          [
+            8.0,
+            1.135,
+            0.4715,
+            100.0
+          ]
+        ],
+        "min_capture_10seeds_G4": 100.0,
+        "min_capture_10seeds_G8": 100.0
+      },
+      "pass": true,
+      "class": "SUPPORTED_MODEL_BEHAVIOR"
+    },
+    "B_stage1_composite_mle": {
+      "claim": "Composite MLE bootstrap shows controlled M0 FPR (<0.05) and high M1 power (>0.80 at N>=100)",
+      "measured": [
+        {
+          "N": 50,
+          "crit_dBIC_99": -22.739957676752937,
+          "median_dBIC_M1": 18.763034591979576,
+          "Power_dBIC_gt6": 0.95,
+          "FPR_M0_dBIC_gt6": 0.0,
+          "Power_Vuong_MLE": 0.31666666666666665
+        },
+        {
+          "N": 100,
+          "crit_dBIC_99": -80.78885262623521,
+          "median_dBIC_M1": 37.809186859702464,
+          "Power_dBIC_gt6": 1.0,
+          "FPR_M0_dBIC_gt6": 0.0,
+          "Power_Vuong_MLE": 0.7666666666666667
+        },
+        {
+          "N": 200,
+          "crit_dBIC_99": -159.16566136718268,
+          "median_dBIC_M1": 80.70507892034249,
+          "Power_dBIC_gt6": 1.0,
+          "FPR_M0_dBIC_gt6": 0.0,
+          "Power_Vuong_MLE": 1.0
+        }
+      ],
+      "pass": true,
+      "class": "EXISTING_THEORY_SUFFICIENT"
+    },
+    "B_dbic_ascertainment_oc": {
+      "claim": "Delta-BIC>6 gate: unadjusted right-truncation FPR > 0.80; W_obs-adjusted FPR < 0.05",
+      "measured": {
+        "M0_untrunc_FPR": {
+          "rate_dBIC_gt6": 0.0,
+          "median_dBIC": -247.89630092192664
+        },
+        "M1_phys_Power": {
+          "rate_dBIC_gt6": 1.0,
+          "median_dBIC": 84.24517411544821
+        },
+        "M0_right_trunc_UNADJUSTED_FPR": {
+          "rate_dBIC_gt6": 0.95,
+          "median_dBIC": 36.4177155093372
+        },
+        "M0_right_trunc_ADJUSTED_FPR": {
+          "rate_dBIC_gt6": 0.0,
+          "median_dBIC": -29.634246218736394
+        }
+      },
+      "pass": true,
+      "class": "EXISTING_THEORY_SUFFICIENT (confirms mandatory W_obs precondition)"
+    },
+    "B_stage2_right_truncation": {
+      "claim": "Exact k0 gives W_obs=inf; all rows match Monte Carlo median=1.00 and truncated mean (<1% error)",
+      "measured": [
+        {
+          "k": 0.48547,
+          "W_obs": Infinity,
+          "med_err": 0.005,
+          "mean_rel_err": 0.0015
+        },
+        {
+          "k": 0.55,
+          "W_obs": 10.888540584935587,
+          "med_err": 0.0005,
+          "mean_rel_err": 0.0003
+        },
+        {
+          "k": 0.65,
+          "W_obs": 5.173287500980519,
+          "med_err": 0.0016,
+          "mean_rel_err": 0.0013
+        },
+        {
+          "k": 0.7,
+          "W_obs": 4.196494660361628,
+          "med_err": 0.0015,
+          "mean_rel_err": 0.0006
+        },
+        {
+          "k": 0.8,
+          "W_obs": 3.154344142574659,
+          "med_err": 0.0017,
+          "mean_rel_err": 0.001
+        },
+        {
+          "k": 0.9,
+          "W_obs": 2.614442704328444,
+          "med_err": 0.0008,
+          "mean_rel_err": 0.0005
+        }
+      ],
+      "pass": true,
+      "class": "EXISTING_THEORY_SUFFICIENT"
+    },
+    "B_ricci_corrected_geometry": {
+      "claim": "Sign flip at eta=1; true finite-kappa minimum at eta*=1.6110 (R=-162.42)",
+      "measured": {
+        "R_at_1": 0.0,
+        "eta_min": 1.61097,
+        "R_min": -162.42
+      },
+      "pass": true,
+      "class": "SUPPORTED_ARITHMETIC (derivation outside code scope)"
+    }
+  },
+  "diagnostics": {
+    "ode_multi_solver": {
+      "Radau": {
+        "E_max": 0.9999,
+        "t_jump": 6.604
+      },
+      "BDF": {
+        "E_max": 0.9999,
+        "t_jump": 6.604
+      },
+      "LSODA": {
+        "E_max": 0.9999,
+        "t_jump": 6.604
+      },
+      "RK45": {
+        "E_max": 0.9999,
+        "t_jump": 6.604
+      }
+    },
+    "dsnls_nx_sweep": {
+      "128": {
+        "E_sup": 3.677,
+        "E_sub": 0.0528,
+        "floor": 0.0542,
+        "lock_sup": true,
+        "lock_sub": false
+      },
+      "256": {
+        "E_sup": 3.532,
+        "E_sub": 0.0464,
+        "floor": 0.0542,
+        "lock_sup": true,
+        "lock_sub": false
+      },
+      "512": {
+        "E_sup": 3.526,
+        "E_sub": 0.052,
+        "floor": 0.0542,
+        "lock_sup": true,
+        "lock_sub": false
+      },
+      "1024": {
+        "E_sup": 3.55,
+        "E_sub": 0.0451,
+        "floor": 0.0542,
+        "lock_sup": true,
+        "lock_sub": false
+      },
+      "2048": {
+        "E_sup": 3.478,
+        "E_sub": 0.0494,
+        "floor": 0.0542,
+        "lock_sup": true,
+        "lock_sub": false
+      },
+      "4096": {
+        "E_sup": 3.534,
+        "E_sub": 0.0441,
+        "floor": 0.0542,
+        "lock_sup": true,
+        "lock_sub": false
+      }
+    },
+    "dsnls_Nx4096_no_impulse": {
+      "E_final": 0.0435,
+      "locked": false
+    },
+    "receptor_10_master_seeds_G4_G8": [
+      [
+        100.0,
+        100.0
+      ],
+      [
+        100.0,
+        100.0
+      ],
+      [
+        100.0,
+        100.0
+      ],
+      [
+        100.0,
+        100.0
+      ],
+      [
+        100.0,
+        100.0
+      ],
+      [
+        100.0,
+        100.0
+      ],
+      [
+        100.0,
+        100.0
+      ],
+      [
+        100.0,
+        100.0
+      ],
+      [
+        100.0,
+        100.0
+      ],
+      [
+        100.0,
+        100.0
+      ]
+    ],
+    "stage1_bootstrap_lr_demo": {
+      "M0_weibull_N100": {
+        "path": "BOUNDARY_W_HAT",
+        "B": 999,
+        "alpha": 0.05,
+        "T_obs": -159.1660015520049,
+        "p_bootstrap": 0.487,
+        "official_verdict": "EXISTING_THEORY_SUFFICIENT",
+        "reference_asymptotic_non_official": {
+          "Delta_BIC": -168.37634192398104,
+          "Vuong_Z_MLE": -5.280737158952465
+        }
+      },
+      "M1_phys_N100": {
+        "path": "BOUNDARY_W_HAT",
+        "B": 999,
+        "alpha": 0.05,
+        "T_obs": 54.01035729303487,
+        "p_bootstrap": 0.001,
+        "official_verdict": "EPISTEMIC_HOLD_ASCERTAINMENT_UNCONTROLLED",
+        "reference_asymptotic_non_official": {
+          "Delta_BIC": 44.80001692105873,
+          "Vuong_Z_MLE": 3.3351112606760416
+        }
+      }
+    }
+  }
+}

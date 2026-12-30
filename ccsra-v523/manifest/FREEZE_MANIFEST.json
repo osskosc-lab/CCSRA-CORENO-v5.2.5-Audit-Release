@@ -1,0 +1,188 @@
+{
+ "manifest": "CCSRA-CORENO v5.2.3 FREEZE_MANIFEST",
+ "protocol_version": "CCSRA-CORENO-v5.2.3-audit",
+ "frozen_at_utc": "2026-11-28T15:40:43Z",
+ "frozen_at_jst": "2026-11-29T00:40:43+09:00",
+ "environment": {
+  "python": "3.13.5",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2",
+  "reportlab": "5.1.0",
+  "platform": "Linux-6.12.113+-x86_64-with-glibc2.41"
+ },
+ "base": "v5.2.2 (/workspace/ccsra-v52/patched/v5_2_2); v5.2 artifacts untouched",
+ "stage1_OC_preregistration": {
+  "file": "prereg/stage1_bootstrap_OC_prereg.json",
+  "sha256": "bcc205cc55d56d1d6e8cdecfa46f0eaffeb4bbd6c4c8d4f3d9dc37e2201caf3e",
+  "registered_utc": "2026-11-28T15:30:05Z",
+  "registered_jst": "2026-11-29T00:30:05+09:00",
+  "B": 999,
+  "alpha": 0.05,
+  "scope_note": "Preregistration was hashed/timestamped on the box immediately before the OC run; it is a self-attested local timestamp, not a third-party registry."
+ },
+ "non_retroactivity_note": "This manifest freezes v5.2.3 going forward. It CANNOT retroactively preregister v5.2/v5.2.1/v5.2.2: the phase-diagram windows, Ricci reference values and the 13 Module A parameters of v5.2 were fixed without a prior hash/timestamp and remain post-hoc (constitutive).",
+ "excluded": "The PDF report and the zip package are produced after this manifest; their SHA-256s are listed in a sidecar (PACKAGE_SHA256.txt) and in the hand-off message.",
+ "files": [
+  {
+   "path": "diffs/claim_firewall_v5_2_v5.2.2_to_v5.2.3.diff",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "diffs/module_a_coreno_ode_v5_2_v5.2.2_to_v5.2.3.diff",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "diffs/module_b_ccsra_reservoir_v5_2_v5.2.2_to_v5.2.3.diff",
+   "bytes": 4610,
+   "sha256": "7d1685ed05bf5d551e2291266a0f7361e1bf48e992add35d0cbb39820c2e7941"
+  },
+  {
+   "path": "diffs/v5_2_preregistered_audit_v5.2.2_to_v5.2.3.diff",
+   "bytes": 2298,
+   "sha256": "e3d9694e1ae63a35203690cef1f87a0c2ff8683ff76f7db25c2716589f8df55c"
+  },
+  {
+   "path": "figs/fig_stage1_bootstrap_OC_v523.png",
+   "bytes": 59058,
+   "sha256": "0fccaaab36bd70142cd5bb7c2369a644cb31ceeadb9531f75551e9342d46c3b5"
+  },
+  {
+   "path": "prereg/stage1_bootstrap_OC_prereg.json",
+   "bytes": 2227,
+   "sha256": "bcc205cc55d56d1d6e8cdecfa46f0eaffeb4bbd6c4c8d4f3d9dc37e2201caf3e"
+  },
+  {
+   "path": "prereg/stage1_bootstrap_OC_prereg.sha256",
+   "bytes": 144,
+   "sha256": "67e3eb340bfac929abca5d4d644e9fd745cd246ee6d347079f6e60dd7af5edd0"
+  },
+  {
+   "path": "report/build_report.py",
+   "bytes": 20151,
+   "sha256": "4347e38b54c8d3db4249d0fb7867cc5c052f1033d5db73d51bfb363fd4e56677"
+  },
+  {
+   "path": "report/gate_diff.py",
+   "bytes": 1400,
+   "sha256": "023e1c2a9e55cdccf71e33522b0d457b2cddd3cc6bb331985e5b7c5529b17d80"
+  },
+  {
+   "path": "report/make_fig_and_stats.py",
+   "bytes": 1516,
+   "sha256": "b49a10b7b9146430d2d5e25d913f6470ad5ad9b23fc48204a98a03503c39e0cb"
+  },
+  {
+   "path": "report/make_manifest.py",
+   "bytes": 2484,
+   "sha256": "216050cf3e48850b489076e4f87bd633ac3cae0a05a9c5b3b5c5bba276ee7822"
+  },
+  {
+   "path": "results/gate_diff_v522_vs_v523.json",
+   "bytes": 4639,
+   "sha256": "bf15c68b6c6c5131b58d993cb535cceebd00fce6729154afd5bce23301024796"
+  },
+  {
+   "path": "results/stage1_OC_exploratory_stats.json",
+   "bytes": 1191,
+   "sha256": "11fdbc92472cb213615e0b65bbe061dae5cea18e52f10a03aaf6587adf6cdaf0"
+  },
+  {
+   "path": "results/stage1_bootstrap_OC.json",
+   "bytes": 46140,
+   "sha256": "4f408d4fccc0ae1a9824f9c7a6c3e66bbc6e35c213650e33d92fd34d938a0496"
+  },
+  {
+   "path": "results/stage1_oc.log",
+   "bytes": 610,
+   "sha256": "fa7c81a98bd5ca0d7fd8b716acdd51c2e5fa7e51b30a6717760d3d89e832dd9e"
+  },
+  {
+   "path": "runs/r3_v5_2_3/claim_firewall_v5_2.py",
+   "bytes": 11458,
+   "sha256": "d6edff2dd23559eb2fef939dbea14b6b181b63d2dd5be9ac499ccdc4a6271c68"
+  },
+  {
+   "path": "runs/r3_v5_2_3/exitcode.txt",
+   "bytes": 7,
+   "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061"
+  },
+  {
+   "path": "runs/r3_v5_2_3/module_a_coreno_ode_v5_2.py",
+   "bytes": 19180,
+   "sha256": "4811ec9ae5e2f06a38825acf12a5fad08032d681c53302749d10da577701ed1a"
+  },
+  {
+   "path": "runs/r3_v5_2_3/module_a_coreno_v5_2.png",
+   "bytes": 263088,
+   "sha256": "bddc1ccbb673962f9b8bab942f5a8c81ad57bbc9d984164a41ec673302830ab5"
+  },
+  {
+   "path": "runs/r3_v5_2_3/module_b_ccsra_reservoir_v5_2.py",
+   "bytes": 37141,
+   "sha256": "1b798bcaadb1ccc6f99cceb9d4505f6cff78ccb1fa7c636edf00cfc740c3a321"
+  },
+  {
+   "path": "runs/r3_v5_2_3/module_b_ccsra_v5_2.png",
+   "bytes": 255715,
+   "sha256": "228b1acb6b1097fe56b2160025e7eab2cb7b8e7a4e3ff5679c6a3fa148fb635e"
+  },
+  {
+   "path": "runs/r3_v5_2_3/stderr.txt",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "runs/r3_v5_2_3/stdout.txt",
+   "bytes": 2091,
+   "sha256": "a929837d41242c49102bff1a13737cb1da7ba30624a68deb7680f7f6dec40beb"
+  },
+  {
+   "path": "runs/r3_v5_2_3/t_end",
+   "bytes": 21,
+   "sha256": "78f8ae339bd9e32a38f9ef58ccb32256fcb739406f1f95efff951b65f5b14b4d"
+  },
+  {
+   "path": "runs/r3_v5_2_3/t_start",
+   "bytes": 21,
+   "sha256": "925453e1f3b8ba46d4586d83ff4e7c99e7d5a88af887973399f8050ed19fab2b"
+  },
+  {
+   "path": "runs/r3_v5_2_3/v5_2_3_audit_results.json",
+   "bytes": 13920,
+   "sha256": "bad17db114ab20cd30ac55d5e8b29a6777b66b6e9609346d96adf3cbfa998958"
+  },
+  {
+   "path": "runs/r3_v5_2_3/v5_2_preregistered_audit.py",
+   "bytes": 19460,
+   "sha256": "50e1e80eab9cd839ec0f9d0a802f92bbfb5cadb8bfb05f94894a5eff21561a93"
+  },
+  {
+   "path": "src/claim_firewall_v5_2.py",
+   "bytes": 11458,
+   "sha256": "d6edff2dd23559eb2fef939dbea14b6b181b63d2dd5be9ac499ccdc4a6271c68"
+  },
+  {
+   "path": "src/module_a_coreno_ode_v5_2.py",
+   "bytes": 19180,
+   "sha256": "4811ec9ae5e2f06a38825acf12a5fad08032d681c53302749d10da577701ed1a"
+  },
+  {
+   "path": "src/module_b_ccsra_reservoir_v5_2.py",
+   "bytes": 37141,
+   "sha256": "1b798bcaadb1ccc6f99cceb9d4505f6cff78ccb1fa7c636edf00cfc740c3a321"
+  },
+  {
+   "path": "src/v5_2_preregistered_audit.py",
+   "bytes": 19460,
+   "sha256": "50e1e80eab9cd839ec0f9d0a802f92bbfb5cadb8bfb05f94894a5eff21561a93"
+  },
+  {
+   "path": "stage1_oc.py",
+   "bytes": 2825,
+   "sha256": "72abcb130f6a821027507b85b5e2b7524d6cf9c6ed2d325a58789a60ddb3f9bb"
+  }
+ ]
+}

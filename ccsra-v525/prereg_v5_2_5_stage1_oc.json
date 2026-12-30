@@ -1,0 +1,25 @@
+{
+  "title": "v5.2.5 Final Confirmatory FIXED_W OC Protocol (Option A1; register SHA-256 BEFORE execution)",
+  "base_frozen_versions": {
+    "v5.2.3_src": "Frozen unmodified src/ (module_b SHA 1b798bca..., claim_firewall SHA d6edff2d...)",
+    "v5.2.4_1D_reference": "S1, S2, S3, P1, P2, P3, W1 inherited unchanged from frozen v5.2.4 manifest (a45b63eb...); DB1/DB2 archived as compute-prohibitive / undecidable and retired from official protocol"
+  },
+  "scope_and_stopping_rule": "FINAL single-pass confirmatory run closing the FIXED_W (F1, F2, W2) gap on fresh unused seeds (525xxx). Regardless of PASS or FAIL, no further threshold, grid, seed, B, or R edits are permitted; results freeze directly for manuscript drafting.",
+  "primary_statistic": "Z_Cox(X) = (T(X) - m(theta_hat(X))) / s_Cox(theta_hat(X)), T(X) = 2(ll_M1 - ll_M0)",
+  "surface_2d_specification": "Data-independent 2D log-spaced grid k in [0.25, 2.0] (n_k=7) x lam/W_obs in [0.02, 4.0] (n_lam=10), two independent CRN passes m_ref=160 each, cubic RegularGridInterpolator + non-recursive O(m_ref) fallback",
+  "alpha": 0.05,
+  "B": 999,
+  "split": "trauma 70% / peaceful 30%",
+  "bootstrap_seed_per_replicate": "20261201 + replicate index (disjoint from v5.2.3/v5.2.4 streams)",
+  "preregistered_success_criteria": {
+    "F1_size_calibration": "Z_Cox rejection rate 95% CP interval intersects [0.03, 0.07] with upper bound <= 0.08; KS D strictly improved over v5.2.3 F1 (0.167); surface_fallback_total == 0",
+    "F2_strong_power": "Z_Cox power >= 0.95 (closing the strong_power criterion jointly with frozen v5.2.4 P1=1.000, P2=1.000); surface_fallback_total == 0; 100% of rejections classified M1_PHYSICAL_PHASE_SUPPORTED_CONDITIONAL",
+    "W2_weak_power_diagnostics": "Interior power (0.05 < power < 0.95) reported for Z_Cox vs T_Cox vs T_raw; surface_fallback_total == 0",
+    "fallback_safety": "Deliberate out-of-grid 2D eval_s fallback at (k=0.85, lam/W=0.01) completes in < 5.0 s (non-recursive)"
+  },
+  "regimes_fixed_w": [
+    {"id": "F1", "role": "size", "path": "FIXED_W (W_obs=W_rt)", "truth": "right-truncated Weibull k=0.70 (v5.2.2 ADJUSTED regime)", "N": 200, "R": 500, "data_seed": 525021},
+    {"id": "F2", "role": "power (strong)", "path": "FIXED_W (W_obs=20)", "truth": "M1_phys trunc-exp (ln2, W=20) / (0.05, W=9.8)", "N": 200, "R": 300, "data_seed": 525022},
+    {"id": "W2", "role": "power (weak boundary-near)", "path": "FIXED_W (W_obs=15)", "truth": "Weak M1 trunc-exp (0.30, W=15) / (0.14, W=15)", "N": 100, "R": 300, "data_seed": 525032}
+  ]
+}

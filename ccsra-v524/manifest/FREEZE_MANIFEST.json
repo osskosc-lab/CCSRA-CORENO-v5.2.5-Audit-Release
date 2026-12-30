@@ -1,0 +1,209 @@
+{
+ "manifest": "CCSRA-CORENO v5.2.4 Stage1 OC FREEZE_MANIFEST",
+ "frozen_at_utc": "2026-11-29T00:00:41Z",
+ "frozen_at_jst": "2026-11-29T09:00:41+09:00",
+ "environment": {
+  "python": "3.13.5",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2",
+  "reportlab": "5.1.0",
+  "nproc": 8
+ },
+ "prereg_stamp_file": "2026-11-28T22:20:11Z\n2026-11-29T07:20:11+0900\nc995a4e49fda5379bfbca3dd97303eb65b5323a1b6cf7257cd957cc42b4092b8  prereg_v5_2_4_stage1_oc.json\n4cb87295d086f8964e12bb62b4971c71761cdce3176100fdecfd197d4c1bdb59  stage1_v5_2_4_cox_double.py\nd6810a3c4baaaea54da3515df5a863ad12e6ea66115f9e550bc41a225d2f03a5  run_v5_2_4_oc_audit.py\n",
+ "official_vs_patched": "OFFICIAL = unchanged code (official run log S1..P3 + checkpointed deviation run, identical code/seeds); NON-OFFICIAL = patched/ (v5.2.4-p1, F2 only).",
+ "non_retroactivity_note": "Freezes v5.2.4 OC audit artifacts only; does not retroactively preregister v5.2.3 or earlier.",
+ "excluded": "PDF and zip SHA-256 in /workspace/docx/ccsra-v524/PACKAGE_SHA256.txt",
+ "files": [
+  {
+   "path": "../ccsra-v523/src/claim_firewall_v5_2.py",
+   "bytes": 11458,
+   "sha256": "d6edff2dd23559eb2fef939dbea14b6b181b63d2dd5be9ac499ccdc4a6271c68"
+  },
+  {
+   "path": "../ccsra-v523/src/module_a_coreno_ode_v5_2.py",
+   "bytes": 19180,
+   "sha256": "4811ec9ae5e2f06a38825acf12a5fad08032d681c53302749d10da577701ed1a"
+  },
+  {
+   "path": "../ccsra-v523/src/module_b_ccsra_reservoir_v5_2.py",
+   "bytes": 37141,
+   "sha256": "1b798bcaadb1ccc6f99cceb9d4505f6cff78ccb1fa7c636edf00cfc740c3a321"
+  },
+  {
+   "path": "../ccsra-v523/src/v5_2_preregistered_audit.py",
+   "bytes": 19460,
+   "sha256": "50e1e80eab9cd839ec0f9d0a802f92bbfb5cadb8bfb05f94894a5eff21561a93"
+  },
+  {
+   "path": "audit/audit_A.json",
+   "bytes": 920,
+   "sha256": "859e326ce4a805bae5d1db8508e486cb554b99be506dd000b763ec0cc4e6c6dd"
+  },
+  {
+   "path": "audit/audit_B.json",
+   "bytes": 3652,
+   "sha256": "5dce058fc9ebd6ddbbf3e3377601fed079334ba29735237de76d11ce061ed6b1"
+  },
+  {
+   "path": "audit/audit_B.log",
+   "bytes": 3105,
+   "sha256": "0c2b370e0f06820e76e81298b93e53484a79e964879109407984bc1b660128ef"
+  },
+  {
+   "path": "audit/audit_C.json",
+   "bytes": 7573,
+   "sha256": "a8250a2c2a1472ad50eb81295cf7517aa1150932e0bd02f5daef2e4854b3dcc9"
+  },
+  {
+   "path": "audit/audit_D.json",
+   "bytes": 1287,
+   "sha256": "0b359d3858af5b233ac7df85aec4c990911eca1e037320afce90ed00c25c4bf8"
+  },
+  {
+   "path": "audit/audit_F2_cost.log",
+   "bytes": 611,
+   "sha256": "b96398d29c9870714bded09d005f2313cc25433cb5c5c2cf71f5370fcb88821b"
+  },
+  {
+   "path": "audit/audit_F2_cost.py",
+   "bytes": 1721,
+   "sha256": "d25dd6fd0f030cfa0c471e2883292c295f74385687963a2de571e55c9169b3f7"
+  },
+  {
+   "path": "audit/audit_F2_estimate.json",
+   "bytes": 719,
+   "sha256": "575ed6cd93688675c14b300341f7c2f452c585bd0fef92ee17e5f69f88edc35c"
+  },
+  {
+   "path": "audit/audit_F2_estimate.py",
+   "bytes": 1572,
+   "sha256": "6ce8649576fc5d8ed2a540d2c6ae9005a8802da3525a9c333835ccee7df264a0"
+  },
+  {
+   "path": "audit/audit_checks_A.py",
+   "bytes": 1594,
+   "sha256": "d308cbd3b94162c7ffb77e3a3abed07dc82b2c63b2ac706c62e43a09b0422512"
+  },
+  {
+   "path": "audit/audit_checks_B.py",
+   "bytes": 2167,
+   "sha256": "cc0e209a3b8a6f2d3d5a2ea93032a769f9fd28df9edc4445817dab7a0ca5b9fd"
+  },
+  {
+   "path": "audit/audit_checks_C.py",
+   "bytes": 4363,
+   "sha256": "191613641d64cb92e5aa5da6a6c93babb267af92159a6112de067955ac92256b"
+  },
+  {
+   "path": "audit/audit_checks_D.py",
+   "bytes": 1714,
+   "sha256": "19b19371ac922ef83db0adaa604c152909f46e358c0111e7b22126673a74504c"
+  },
+  {
+   "path": "diffs/stage1_v5_2_4_to_v5_2_4p1_F2grid.diff",
+   "bytes": 1256,
+   "sha256": "e8128310442443829cd2eafbafbe23ae01297211200773eb676d9692573ba277"
+  },
+  {
+   "path": "figs/fig_stage1_v524_cox_double_OC.png",
+   "bytes": 141653,
+   "sha256": "d6b699baf54adebe884cdadcfe3b7b6fced55aec0fec603306f5eb5cdd7a579c"
+  },
+  {
+   "path": "figs/fig_v524_audit_supplement.png",
+   "bytes": 109049,
+   "sha256": "469c9607b88da7b065839a933891e9deb627172f3c03df2fee3148f41a6a8dd3"
+  },
+  {
+   "path": "logs/DEVIATION_LOG.md",
+   "bytes": 3380,
+   "sha256": "2ea02f91c83cbd7e2cfbee083dc45b71557b35bab7a329bc614af0ae56828098"
+  },
+  {
+   "path": "logs/dev_t_start",
+   "bytes": 21,
+   "sha256": "b4317989661409108b9001d2c61edd6b97cfab144a2ea23f4c440c20e5896b5a"
+  },
+  {
+   "path": "logs/official_killed_at_utc.txt",
+   "bytes": 46,
+   "sha256": "9a78c35100ca63896037428f0cdfe3648213f27eab907e465a78c44638c11a8d"
+  },
+  {
+   "path": "logs/patched_p1_sha256_before_run.txt",
+   "bytes": 214,
+   "sha256": "c7afc189bb91ec5fd280a85058f2183aba6e9830b2cba9b7d8bcd64c88583e5a"
+  },
+  {
+   "path": "logs/run_deviation.log",
+   "bytes": 2415,
+   "sha256": "060698df3748e61a64726a397fac2ec97c3fdd73fa2d5b82c2901ead8531f821"
+  },
+  {
+   "path": "logs/run_official.log",
+   "bytes": 1371,
+   "sha256": "b94a3a06e9bc1e7bb6e81cd850da7075f64d75b484db41d9dc93b34b1c2c33c1"
+  },
+  {
+   "path": "logs/run_patched_p1_F2.log",
+   "bytes": 201,
+   "sha256": "450a4afcbb62a1397d7b68a462b2284c8939877c1bd10deea31c6060338c08b5"
+  },
+  {
+   "path": "logs/t_start",
+   "bytes": 21,
+   "sha256": "25ac6e4dc39870bdaae8bc787cebab7dfebb4a70441cc94a853d15948b06d1dc"
+  },
+  {
+   "path": "patched/stage1_v5_2_4_cox_double.py",
+   "bytes": 23249,
+   "sha256": "01bb410d838862908e108bbaf77a5427f700006cc9d107c8e153f3770e846938"
+  },
+  {
+   "path": "prereg_v5_2_4.sha256",
+   "bytes": 324,
+   "sha256": "1d0358750923aabf34fb568080abd11024f6b9d553e6608575f62e438b5e9649"
+  },
+  {
+   "path": "prereg_v5_2_4_stage1_oc.json",
+   "bytes": 4265,
+   "sha256": "c995a4e49fda5379bfbca3dd97303eb65b5323a1b6cf7257cd957cc42b4092b8"
+  },
+  {
+   "path": "report/build_report.py",
+   "bytes": 21655,
+   "sha256": "ca7f1c0df511a9608cad552d1a551d6910179f5949d0ea2f20d600eb6f5d9927"
+  },
+  {
+   "path": "report/make_figs.py",
+   "bytes": 1978,
+   "sha256": "446aa6316857511286b8de03de9b2272ecb15df51421ef0baf6affc5d6104915"
+  },
+  {
+   "path": "results/stage1_v524_OC_deviation_run.json",
+   "bytes": 219160,
+   "sha256": "a45b63eb6e4d9392cc2c2d6f365d58da1371ebd9bc8b0b62ca7bd3fc53b0fe1a"
+  },
+  {
+   "path": "results/stage1_v524p1_F2_patched_NONOFFICIAL.json",
+   "bytes": 17966,
+   "sha256": "63e1099b276c64635a33fe42a6c2e8d33904535f64109b9d8ac3fe9284f810f3"
+  },
+  {
+   "path": "run_v524_checkpointed.py",
+   "bytes": 7031,
+   "sha256": "b3d9efcdd0b63411f9319ed51a3a64dafc92173d44a87e82e9db0346f39ff1ae"
+  },
+  {
+   "path": "run_v5_2_4_oc_audit.py",
+   "bytes": 13844,
+   "sha256": "d6810a3c4baaaea54da3515df5a863ad12e6ea66115f9e550bc41a225d2f03a5"
+  },
+  {
+   "path": "stage1_v5_2_4_cox_double.py",
+   "bytes": 22889,
+   "sha256": "4cb87295d086f8964e12bb62b4971c71761cdce3176100fdecfd197d4c1bdb59"
+  }
+ ]
+}

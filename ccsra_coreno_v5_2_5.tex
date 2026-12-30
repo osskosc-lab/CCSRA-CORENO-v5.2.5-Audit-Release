@@ -1,0 +1,472 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.0cm]{geometry}
+\usepackage{fontspec}
+\usepackage[bidi=basic, provide=*]{babel}
+\babelprovide[import, main, onchar=ids fonts]{japanese}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{navy}{RGB}{30,58,138}
+\definecolor{muted}{RGB}{75,85,99}
+\definecolor{framebg}{RGB}{248,250,252}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=navy,
+  urlcolor=navy,
+  pdftitle={CCSRA / CORENO v5.2 系の監査付き再評価：Stage 1 推論の較正（v5.2.3 -> v5.2.5）と主張範囲の確定},
+  pdfauthor={佐藤 圭一}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+\title{\Large\textbf{CCSRA / CORENO v5.2 系の監査付き再評価：\\Stage 1 推論の較正（v5.2.3 $\to$ v5.2.5）と主張範囲の確定}}
+\author{\textbf{佐藤 圭一}（CORENO Research Group）}
+\date{改訂論文ドラフト v5.2.5（2026-11-29 JST）}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\small\color{muted}
+本文の全数値は凍結済み監査結果ファイルの実測値に基づき、出典ファイルと SHA-256 ダイジェストを付録 A に収録する。\\
+公開リポジトリ URL：\url{https://github.com/osskosc-lab/CCSRA-CORENO-v5.2.5-Audit-Release} ／ DOI：Zenodo アーカイブ連携予定（タグ \texttt{v5.2.5-audit-release} 発行後に刻印）。\\
+本稿は主観的経験の有無や存在論的継続性について、肯定・否定いずれの主張も行わない。
+\end{center}
+
+\vspace{4pt}
+\hrule
+\vspace{8pt}
+
+\section*{要旨（Abstract）}
+
+本稿は、急性虚血・心停止時の脳力学を記述する 7 状態常微分方程式モデル（Module A：CORENO-COLLAPSE）と、環境貯留層の 1 次元散逸性確率非線形シュレーディンガー方程式（dSNLS）・球面飽和受容体モデル・打ち切り待機時間統計検定からなる独立モジュール（Module B：CCSRA）を対象に、v5.2 系の全面的な独立再監査と Stage 1 推論較正の結果を報告する。v5.2--v5.2.2 は v5.1 監査での反証を受けてパラメータと数式を再設計した\textbf{事後再設計・凍結版（\texttt{v5.2.2-frozen}）}であり、事前登録検証ではない。v5.2.3 以降は実行前にプロトコル JSON と実行コードの SHA-256 ハッシュおよび UTC/JST 時刻をローカル環境で自己記録したが、OSF 等の第三者レジストリにおける事前登録ではない。
+
+すべての検証は、L0--L4 の構造化主張のみを構成可能とし L5--L6 の存在論的主張を型システム上で遮断するクレーム・ファイアウォール（\texttt{TypedClaim}）の下で実施した。\texttt{v5.2.2-frozen} の自動ハーネスは 17/17 ゲートを通過（exit 0）したものの、独立監査による再分類では、モデル挙動または実装性質を独立に支持する項目は 4 ゲートにとどまり、12 ゲートは既存理論で十分（うち 7 ゲートはパラメータ調整や較正定数に依存する構成的再現）、1 ゲートは判定不能、0 ゲートが反証であった。
+
+打ち切り待機時間データから単一ワイブル帰無 $M_0$ と原因別切断指数捕捉モデル $M_{1,\mathrm{phys}}$ を識別する Stage 1 推論では、サポート境界推定量 $\hat{W} = \max(t)$ の非正則性により標準の $\Delta\mathrm{BIC}$・Vuong 漸近理論が破綻するため、v5.2.3 で単段パラメトリック・ブートストラップ LR 検定（$T_{\mathrm{raw}}$）へ移行した。しかし $T_{\mathrm{raw}}$ は非ピボタル性により帰無 $k_0 = 0.48547$ でサイズ 0/1000（S1・S2）と極端に保守的であった。そこで v5.2.4 ではデータ非依存の 2 パス共通乱数（CRN）補間曲面を用いたスチューデント化 Cox 中心化統計量 $Z_{\mathrm{Cox}}$ を導入し、BOUNDARY 経路の帰無サイズを名目水準 $\alpha = 0.05$ 近傍へ回復させた（S1 0.048、S2 0.047、S3 0.038；KS $D$ は S1 で 0.314 から 0.022 へ縮小）。v5.2.4 では FIXED\_W 経路の強対立体制（F2）が 2 次元格子下端を外れて入れ子フォールバック（推定約 51 時間）により実行不能となったため、v5.2.5 では 2 次元格子を $\lambda/W_{\mathrm{obs}} \in [0.02, 4.0]$（10 点）へ拡張しフォールバックを非再帰化した上で、新規データシードによる単一パス確認を実行した。結果として F1 のサイズは 22/500 = 0.044（95\% Clopper--Pearson $[0.028, 0.066]$、KS $D = 0.030$）、F2 の検出力は 300/300 = 1.000、弱対立 W2 の検出力は 202/300 = 0.673、格子外フォールバック時間は 0.345 s となり、実行前に自己記録した 4 基準および統合基準はすべて通過した。ただし、(i) 2 次元格子の拡張は v5.2.4 実測後の事後判断（post-hoc）であること、(ii) v5.2.5 のブートストラップシードは記述に反して v5.2.3/v5.2.4 の整数範囲と重複すること、(iii) 確認窓が未知の BOUNDARY 経路における棄却は F6 規則によりすべて \texttt{EPISTEMIC\_HOLD} となり $M_1$ 支持には至らないこと、の 3 点が適用範囲を厳格に制約する。Stage 1 で確定した科学的結論は、$Z_{\mathrm{Cox}}$ による帰無サイズ較正の成立と、独立に確認窓が既知である（FIXED\_W）条件下での条件付き検出力に限られる。
+
+\vspace{4pt}
+\noindent\textbf{Abstract (English).}
+We present a re-audited evaluation of the CCSRA/CORENO v5.2 model family---comprising a seven-state brain ischemia ODE (Module A) and an independent reservoir PDE, spherical-saturation receptor, and truncated waiting-time inference suite (Module B)---under a typed epistemic Claim Firewall (\texttt{TypedClaim}, restricting outputs to operational levels L0--L4). Versions v5.2--v5.2.2 constitute a post-hoc redesigned and frozen release (\texttt{v5.2.2-frozen}) rather than a preregistered test, whereas pre-execution SHA-256 digests and timestamps were self-recorded locally from v5.2.3 onward (not via a third-party registry). Although all 17 harness gates pass in \texttt{v5.2.2-frozen}, independent reclassification assigns only 4 gates to model or implementation support, 12 to existing or constitutive theory, 1 to undecidable, and 0 to refuted. For Stage 1 non-nested model comparison ($M_0$ single Weibull vs.\ $M_{1,\mathrm{phys}}$ cause-stratified truncated exponential), replacing non-regular asymptotic $\Delta\mathrm{BIC}$/Vuong verdicts with a raw parametric-bootstrap LR test (v5.2.3) produced extreme conservatism under $k_0$ (0/1000 rejections in S1/S2). Introducing a studentized Cox-centered statistic $Z_{\mathrm{Cox}}$ via data-independent two-pass CRN interpolation surfaces (v5.2.4) restored near-nominal size (S1 0.048, S2 0.047, S3 0.038) and reduced Kolmogorov--Smirnov $D$ from 0.314 to 0.022. A final single-pass FIXED\_W confirmatory run (v5.2.5) with a widened 2D grid and non-recursive fallback yielded F1 size 0.044 (95\% CP $[0.028, 0.066]$, KS $D = 0.030$), F2 power 1.000, and weak-alternative W2 power 0.673. Two major caveats remain: the 2D grid expansion was decided post hoc after inspecting v5.2.4, and bootstrap seeds overlap earlier integer streams. Under the F6 ascertainment-hold rule, rejections without a known observation window map exclusively to \texttt{EPISTEMIC\_HOLD}. No claims are made regarding subjective experience in either direction.
+
+\vspace{6pt}
+\hrule
+\vspace{6pt}
+
+\section{はじめに（Introduction）}
+
+急性循環停止に伴う一過性神経過同期や、外傷死事例で報告される待機時間短縮といった現象を数理モデル化する際、計算科学的研究には 2 種類の構造的リスクがつきまとう。第 1 に、モデル内部の操作的変数（時間窓比 $r(t)$、拡延性脱分極境界、あるいは受容体アトラクタ捕捉率など）が、根拠なく一人称的主観体験や存在論的継続性の証拠へと読み替えられてしまう\textbf{認識論的越境}のリスクである。第 2 に、多数の自由パラメータを持つ微分方程式系や非正則な統計検定において、パラメータ較正やハードコードによって「全ゲート PASS」が機械的に達成されてしまい、モデルの独立な反証可能性と構成的再現の境界が曖昧になる\textbf{監査過適合}のリスクである。
+
+CCSRA / CORENO 研究プログラムの v5.1 系に対する独立反証監査では、既定条件での脳内フォールド跳躍の不発、受容体 B の捕捉率失敗（主張 $\ge 90\%$ に対し実測 $0\text{--}3.3\%$）、1 次元 dSNLS における空間白色雑音の格子発散（$N_x = 4096$ での雑音単独核生成）、およびコード上実体のない「ODE$\times$PDE 連成」の呼称など、24 ゲート中 11 項目が反証または判定不能とされた。これを受け、v5.2 系では物理的写像が未導出の ODE$\times$PDE 連成を公式に撤回して独立 2 モジュールへ分離し、さらに認識論的境界を文字列フィルタではなく構造化データ型で強制するクレーム・ファイアウォールを導入した。
+
+本稿の目的は次の 3 点に集約される。
+\begin{enumerate}
+  \item 事後再設計・凍結版（\texttt{v5.2.2-frozen}）の 17 ゲートを独立監査の枠組みで再分類し、「独立支持」「構成的再現・既存理論で十分」「判定不能」の境界を確定すること。
+  \item 非入れ子・非正則な Stage 1 統計検定（共通ワイブル $M_0$ 対 原因別切断指数 $M_{1,\mathrm{phys}}$）について、v5.2.3（単段生 LR ブートストラップ）$\to$ v5.2.4（スチューデント化 Cox 中心化 $Z_{\mathrm{Cox}}$ および二重ブートストラップ交差検証）$\to$ v5.2.5（FIXED\_W 経路の単一パス確認）へと至る較正過程と作用特性（OC）の実測値を完全開示すること。
+  \item 実行前自己記録からの逸脱、2 次元格子拡張の事後性、ブートストラップシード重複、および来歴ハッシュの表記齟齬をすべて隠さず記録し、本モデル群から科学的に許容される主張範囲の最終表を確定すること。
+\end{enumerate}
+
+\section{数理モデル（Models）}
+
+v5.2 系の数値実装は、脳内崩壊力学を扱う \textbf{Module A（CORENO-COLLAPSE）} と、環境貯留層・受容体・打ち切り生存時間検定を扱う \textbf{Module B（CCSRA）} の完全に独立した 2 モジュールで構成される。Module A の出力変数を Module B のインパルス入力へ渡す写像は仮定も実装もしておらず、両モジュール間の物理的連成は本稿の主張範囲外である。
+
+\subsection{Module A：CORENO-COLLAPSE 7 状態脳内崩壊 ODE}
+
+Module A は、循環停止後の皮質興奮性集団活動 $E(t)$、パルブアルブミン陽性 GABA 介在ニューロン抑制活動 $I(t)$、組織代謝予備能 $B(t)$、神経修飾トーン $M(t)$、外部感覚入力結合 $P_{\mathrm{ext}}(t)$、保持時間窓 $T_{\mathrm{ret}}(t)$、および終末拡延性脱分極指標 $S_D(t)$ の 7 状態ベクトル $y = (E, I, B, M, P_{\mathrm{ext}}, T_{\mathrm{ret}}, S_D)^\top$ を、Wilson--Cowan 型集団結合方程式 \cite{WilsonCowan1972} を拡張した同一の常微分方程式系として積分する。
+\begin{align}
+  \tau_E \frac{dE}{dt} &= -E + (1 - S_D)\,\sigma_\beta(u_E), &
+  \tau_I \frac{dI}{dt} &= -I + (1 - S_D)\,R_{\mathrm{endo}}(B)\,\sigma_\beta(u_I),
+\end{align}
+ここで $\sigma_\beta(x) = (1 + e^{-\beta x})^{-1}$、内因性抑制演算子 $R_{\mathrm{endo}}(B) = \sigma_{k_{\mathrm{gaba}}}(B - B_{\mathrm{crit}})$ であり、興奮・抑制入力は次式で与えられる。
+\begin{align}
+  u_E &= w_{EE} E - w_{EI} R_{\mathrm{endo}}(B) I - w_D D_{\mathrm{GABA}} + c_M M + c_P P_{\mathrm{ext}} - \theta_E, \\
+  u_I &= w_{IE} E - w_{II} I + 0.50\,P_{\mathrm{ext}} + 0.60\,M - \theta_I.
+\end{align}
+代謝・修飾・感覚入力および保持窓・拡延性脱分極のダイナミクスは次の通りである。
+\begin{align}
+  \frac{dB}{dt} &= -\kappa_{\mathrm{met}} B, &
+  \frac{dM}{dt} &= -\frac{M}{\tau_M}, &
+  \frac{dP_{\mathrm{ext}}}{dt} &= -\frac{P_{\mathrm{ext}}}{\tau_P},
+\end{align}
+\begin{align}
+  \tau_T \frac{dT_{\mathrm{ret}}}{dt} &= \left(T_{\mathrm{ret,base}} + T_{\mathrm{ret,gain}}\,(1 - S_D)(1 - P_{\mathrm{ext}})\left(\frac{\max(E - E_{\mathrm{gate}}, 0)}{1 - E_{\mathrm{gate}}}\right)^2\right) - T_{\mathrm{ret}}, \\
+  \frac{dS_D}{dt} &= k_{\mathrm{sd}}\,\sigma_{45}(B_{\mathrm{sd}} - B)\,(1 - S_D).
+\end{align}
+
+確定パラメータ（凍結ソース \texttt{module\_a\_coreno\_ode\_v5\_2.py}）は $\beta = 2.50$、$w_{EE} = 4.50$、$w_{EI} = 4.00$、$w_{IE} = 3.50$、$w_{II} = 0.50$、$\theta_E = 1.90$、$\theta_I = 0.80$、$c_M = 1.60$、$c_P = 0.25$、$w_D = 2.00$、$\tau_E = 0.055\,\mathrm{s}$、$\tau_I = 0.025\,\mathrm{s}$、$\tau_P = 0.50\,\mathrm{s}$、$\tau_M = 40.0\,\mathrm{s}$、$\tau_T = 2.20\,\mathrm{s}$、$B_{\mathrm{crit}} = 0.45$、$B_{\mathrm{sd}} = 0.095$、$E_{\mathrm{gate}} = 0.35$、$T_{\mathrm{ret,base}} = 10.00\,\mathrm{s}$、$T_{\mathrm{ret,gain}} = 70.60\,\mathrm{s}$ である。$\beta w_{EE}/4 = 2.8125 > 1$ により興奮系は S 字双安定フォールド構造を持ち、孤立興奮ヌルクラインの厳密下側フォールド点は閉形式で $E_{\mathrm{low}}^* = 0.098614$、$h_{E,\mathrm{crit}} = -1.328851$ となる。停止前初期条件 $(E_0, I_0)$ は $B=1, P_{\mathrm{ext}}=1, S_D=0$ の下側平衡解を数値算出して設定した。旧版でゼロ配列をハードコードしていた C 型崩壊を廃止し、同一 ODE 積分器のもとで \textbf{C1（構造即時破壊：$w_{EE}=w_{EI}=0, B_0=0, S_D(0)=1$）} と \textbf{C2（代謝遮断のみ：$B_0=0, S_D(0)=0, \kappa_{\mathrm{met}}=50$）} の 2 サブレジームへ分離した。なお、$T_{\mathrm{ret,gain}} = 70.60\,\mathrm{s}$ を含む時間窓比 $r(t) = T_{\mathrm{ret}} / T_{\mathrm{online}}$ およびヤコビアン上限は\textbf{構成的・較正済み出力（\texttt{CONSTITUTIVE\_CALIBRATED}）}として明示的にタグ付けされている。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figs/module_a_coreno_v5_2.png}
+  \caption{Module A（CORENO-COLLAPSE v5.2）の 7 状態 ODE 出力。パネル A：5 体制（Type-A、Type-B、N3 Quiet、Type-C1、Type-C2）の興奮活動 $E(t)$ と代謝予備能 $B(t)$、パネル B：較正済みモデル比 $r(t)$ と拡延性脱分極壁（SD Wall）、パネル C：2 次元相図 $(D_{\mathrm{GABA}}, M_0)$ と抑制項省略近似フォールド線。}
+  \label{fig:module_a}
+\end{figure}
+
+\subsection{Module B：CCSRA 貯留層 PDE・受容体 B・統計モデル・曲率指標}
+
+Module B は次の 6 要素から構成される。
+\begin{itemize}
+  \item \textbf{簡約双安定エネルギー ODE}：断熱縮約された 3 次ゲイン・5 次飽和エネルギー方程式
+  \[
+    \frac{dE}{dt} = -2\gamma_{\min} E + \frac{G\kappa}{3} E^3 - \frac{\beta \kappa^2}{15} E^5 + d_{\mathrm{floor}}
+  \]
+  であり、凍結パラメータ（$\beta = 0.30,\; \gamma_{\min} = 0.25,\; \kappa = 1.00$；\texttt{SolitonODEParams}）における無雑音極限の鞍点・結節分岐閾値は $G_c = \sqrt{24\beta\gamma_{\min}/5} = 0.600$ である。
+  \item \textbf{空間有色雑音付き 1 次元 dSNLS PDE}：v5.1 監査で露呈した空間白色雑音（$\ell_c = 0$）の連続極限 UV 発散（$N_x \ge 1024$ での雑音単独核生成）を解消するため、フーリエ空間の固定空間相関長フィルタ $F(k) = \exp(-\frac{1}{2}\ell_c^2 k^2)$（$\ell_c = 0.50$）を導入した空間有色雑音 dSNLS を、線形部厳密伝播＋適応刻み RK4 非線形サブステップによる 2 次 Strang 分割ステップ・フーリエ法（SSF）で積分する。線形減衰下の定常雑音床 $E_{\mathrm{floor}} = \frac{\sigma_E^2}{2\gamma_{\min}}\sum_m |F(k_m)|^2 \approx 0.0542$ は $N_x = 128\text{--}4096$ で格子非依存に収束する。
+  \item \textbf{$O(N)$ 同変球面飽和受容体 B}：直交回転に対する座標依存歪みを排するため球面飽和関数 $\phi(u) = u / \sqrt{1 + \|u\|_2^2}$ を用い、Sever Gate 2 遮断および完全状態リセット後の自律系 $ds/dt = -s + \phi(\rho_{\mathrm{eff}} v v^\top s) + \sigma_{\mathrm{noise}} \dot{W}$ を $T_{\mathrm{sim}} = 200$ まで積分する。この系は $\rho_{\mathrm{eff}}(\Gamma) = \rho_{\max}\tanh(\eta_{\mathrm{hebb}}\Gamma) > 1$（臨界 $\Gamma_c = 3.588$）で非自明不動点 $a^*(\rho_{\mathrm{eff}}) = \sqrt{\rho_{\mathrm{eff}}^2 - 1}/\rho_{\mathrm{eff}}$ を持つ実質 1 次元ピッチフォーク分岐へ帰着する。
+  \item \textbf{Stage 1 複合 MLE 比較モデル}：外傷群 $t_{\mathrm{tr}}$ と平穏群 $t_{\mathrm{pc}}$ の待機時間データに対し、単一ワイブル分布 $M_0(k, \lambda)$（確認窓 $W_{\mathrm{obs}}$ 指定時は外傷群を右打ち切り補正）と、原因別切断指数モデル $M_{1,\mathrm{phys}}$（外傷群・平穏群それぞれにレートと上端 $W$ を推定、または外傷群の $W$ を $W_{\mathrm{obs}}$ に固定）を比較し、非入れ子 Cox 型対数尤度比統計量 $T = 2(\ell_{M_1} - \ell_{M_0})$ \cite{Cox1961,Cox1962,Vuong1989} を算出する。
+  \item \textbf{Stage 2 右打ち切り解析}：無条件平均 $4.50\,\mathrm{yr}$ のワイブル母集団が観測中央値 $1.00\,\mathrm{yr}$（12 ヶ月）へ圧縮される厳密打ち切り窓 $W_{\mathrm{obs}}$ と打ち切り平均を算出する（$k = 0.70$ で $W_{\mathrm{rt}} = 4.196494660361628\,\mathrm{yr}$、厳密 $k_0 = 0.48547$ では $W_{\mathrm{obs}} = \infty$）。
+  \item \textbf{受容体カーネル Ricci 曲率算術検査}：
+  \[
+    R_0^{(B)}(\eta) = \frac{2\kappa^2(1-\eta^2)e^{-\eta^2}}{\sigma_B^2(1 + \kappa^2 \eta^2 e^{-\eta^2})^2} \quad (\sigma_B = 0.04,\; \kappa = 1.50)
+  \]
+  について、$\eta = 1$ での符号反転、弱利得分子極値 $\eta = \sqrt{2}$（$R = -147.0$）、および有限 $\kappa$ における真の最小点 $\eta^* = 1.61097$（$R = -162.42$）を区別検証する。
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figs/module_b_ccsra_v5_2.png}
+  \caption{Module B（CCSRA v5.2）の出力。パネル A：有色雑音 1D dSNLS のソリトン局在、パネル B：受容体 B の振幅収束と捕捉率、パネル C：Ricci 曲率の真の最小点 $\eta^* = 1.611$ と分子極値 $\sqrt{2}$ の対比。}
+  \label{fig:module_b}
+\end{figure}
+
+\section{監査プロトコルおよびクレーム・ファイアウォール}
+
+\subsection{構造型ファイアウォール（\texttt{TypedClaim}）と F6 確認規則}
+
+v5.2 系では、主張の認識論的階層を閉じた列挙型 \texttt{EpistemicLevel}（\texttt{L0\_RAW\_DATA}--\texttt{L6\_ONTOLOGY}）と許可述語列挙型 \texttt{ClaimPredicateKind} の直積として定義し、自由文を受け付けない不変データクラス \texttt{TypedClaim} を本体ガード（\texttt{StructuralClaimFirewall}）とした。L5・L6 に触れる双方向キャストや禁止述語（\texttt{QUALIA\_IDENTITY}、\texttt{SUBJECTIVE\_TRANSFER}、\texttt{ONTOLOGICAL\_SURVIVAL}）、非有限実数・\texttt{bool} メトリクスは即座に \texttt{QualiaTypeError}（Silent Abort）を送出する。v5.2.1 の監査修正（F1）により、生成後の \texttt{object.\_\_setattr\_\_} 書き換え・サブクラス化・\texttt{\_\_new\_\_} バイパス・\texttt{metrics} 事後変更の 3 経路すり抜けも \texttt{evaluate()} 時の厳密型検査と \texttt{MappingProxyType} で封鎖された。自由文を検査する文字列フィルタ（\texttt{TextClaimLint}）は補助的な lint へ格下げし、意味的完全性が判定不能であることを仕様上明記している。
+
+統計推論に対する安全弁として、\textbf{F6 規則}（\texttt{ascertainment\_controlled = ascertainment\_window\_known AND (W\_obs is not None)}）を実装した。確認窓が統制されていない状態で帰無 $M_0$ が棄却された場合、公式判定は必ず \texttt{EPISTEMIC\_HOLD\_ASCERTAINMENT\_UNCONTROLLED} となり、$M_1$ 支持へ昇格することは構造的に禁止される。
+
+\subsection{監査判定クラスと実行前ハッシュ自己記録の規律}
+
+各ゲートおよび個別主張は、自動ハーネスの PASS/FAIL とは独立に、\textbf{支持（Supported）}・\textbf{反証（Refuted）}・\textbf{既存理論で十分（構成的を含む：Existing Theory Sufficient / Constitutive）}・\textbf{判定不能（Undecidable）}の 4 クラスへ再分類した。
+
+来歴の扱いについて、v5.2--v5.2.2 は実行前ハッシュやタイムスタンプを持たない\textbf{事後再設計・凍結版（\texttt{v5.2.2-frozen}）}として明示する。v5.2.3--v5.2.5 では、各実行の前にプロトコル JSON と実行コードの SHA-256 ダイジェストを UTC/JST 時刻付きで記録し、凍結済みの \texttt{ccsra-v523/src} を無改変（\texttt{PYTHONDONTWRITEBYTECODE=1}）でインポートした。これらは作成環境上でのローカル自己記録であり、第三者レジストリによる事前登録ではない。
+
+\subsection{Stage 1 スチューデント化 Cox 中心化ブートストラップ LR 検定（$Z_{\mathrm{Cox}}$）}
+
+v5.2.3 の単段生ブートストラップ（$T_{\mathrm{raw}} = 2(\ell_{M_1} - \ell_{M_0})$）で発生した過保守性の原因は、非入れ子統計量 $T(X)$ の帰無期待値 $m(\theta) = \mathbb{E}_\theta[T(X)]$ がワイブル形状 $k$ に強く依存し、観測された $\hat{\theta}(X)$ から生成したブートストラップ分布の中心が $T_{\mathrm{obs}}$ へ追随することにある。これを直交化するため、v5.2.4 以降の公式 Stage 1 統計量として次式のスチューデント化 Cox 中心化統計量を導入した。
+\begin{equation}
+  Z_{\mathrm{Cox}}(X) = \frac{T(X) - m(\hat{\theta}(X))}{s_{\mathrm{Cox}}(\hat{\theta}(X))}, \qquad
+  p_{\mathrm{boot}} = \frac{1 + \#\{Z_{\mathrm{Cox}}(X^{*(b)}) \ge Z_{\mathrm{Cox}}(X)\}}{1 + B} \quad (B = 999).
+\end{equation}
+
+中心曲面 $m(\theta)$ と残差標準偏差曲面 $s_{\mathrm{Cox}}(\theta)$ は、データに依存しない固定グリッド上で互いに独立な 2 組の共通乱数（Pass 1：平均 $m$、Pass 2：out-of-sample 残差標準偏差 $s_{\mathrm{Cox}}$）を用いて構築した。確認窓未知の \textbf{BOUNDARY 経路} では $k \in [0.15, 4.0]$（21 点、$m_{\mathrm{ref}} = 250$）の 1 次元 PCHIP 補間を用い、確認窓既知の \textbf{FIXED\_W 経路} では $(k, \lambda/W_{\mathrm{obs}})$ の 2 次元 3 次補間（$n_k = 7, m_{\mathrm{ref}} = 160$；v5.2.4 は $\lambda/W_{\mathrm{obs}} \in [0.10, 4.0]$ の 7 点、v5.2.5 は $[0.02, 4.0]$ の 10 点）を用いる。さらに v5.2.5 では、格子外点の \texttt{eval\_s} フォールバックから再帰呼び出しを排除し、端点クランプ付き \texttt{m\_interp} による $O(m_{\mathrm{ref}})$ 非再帰評価へ改修した。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figs/fig_audit_v52.png}
+  \caption{v5.2 独立監査診断図。(A) Module A 相図崖と $\pm 5\%$ パラメータ摂動、(B) dSNLS 有色雑音対白色雑音の $N_x$ 依存、(C) 閾値近傍のロック確率、(D) 受容体 B の積分時間依存性、(E) 複合ワイブル帰無下の $\Delta\mathrm{BIC}$、(F) $\hat{W} = \max(t)$ の非正則 LR 分布。}
+  \label{fig:audit_v52}
+\end{figure}
+
+\section{結果（Results）}
+
+\subsection{事後再設計・凍結版（\texttt{v5.2.2-frozen}）における 17 ゲートの監査分類}
+
+\texttt{v5.2.2-frozen} のハーネスは 17/17 PASS（実行時間 124.2 s、model-support 11/11 PASS）を記録し、v5.2.3 での再実行でも全 17 ゲートの数値が葉レベルで 1 点の差異もなく完全一致した（実行時間 126.54 s）。しかし独立監査による再分類では、\textbf{支持 4、既存理論で十分 12（構成的 7、非構成 5）、判定不能 1、反証 0}（ゲート単位）に仕分けられた（表~\ref{tab:gates17}）。
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{5.9cm}}
+\caption{\texttt{v5.2.2-frozen} における 17 ゲートの主要実測値と独立監査クラス。}
+\label{tab:gates17} \\
+\toprule
+\textbf{ゲート} & \textbf{主要実測値（v5.2.2）} & \textbf{ハーネス分類} & \textbf{独立監査クラスと適用条件} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\scriptsize\itshape （表~\ref{tab:gates17} 続き）} \\
+\toprule
+\textbf{ゲート} & \textbf{主要実測値（v5.2.2）} & \textbf{ハーネス分類} & \textbf{独立監査クラスと適用条件} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\scriptsize\itshape （次頁へ続く）} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\texttt{FW\_\allowbreak structural\_\allowbreak type} & 6 項目すべて True & \texttt{SUPPORTED\_\allowbreak STRUCTURAL\_\allowbreak GUARD} & \textbf{支持}（v5.2.1 F1 修正後。原本は 3 経路すり抜け） \\
+\texttt{FW\_\allowbreak aux\_\allowbreak text\_\allowbreak lint} & 内蔵 7/7 遮断、良性通過 & \texttt{AUXILIARY\_\allowbreak STRING\_\allowbreak LINT\_\allowbreak ONLY} & \textbf{判定不能}（意味的完全性。新規ホールドアウトで見逃し） \\
+\texttt{A\_\allowbreak fold\_\allowbreak geometry} & $\beta w_{EE}/4=2.8125$, $h_{\mathrm{crit}}=-1.328851$ & \texttt{SUPPORTED\_\allowbreak ANALYTICAL} & \textbf{既存理論で十分}（閉形式） \\
+\texttt{A\_\allowbreak typeA\_\allowbreak fold\_\allowbreak jump} & $t_{B<0.45}=6.492$, $t_{\mathrm{jump}}=6.612$, $E_{\max}=0.9999$ & \texttt{SUPPORTED\_\allowbreak MODEL\_\allowbreak BEHAVIOR} & \textbf{既存理論で十分（構成的）}：v5.1 から 13 パラメータ再調整 \\
+\texttt{A\_\allowbreak typeB\_\allowbreak N3\_\allowbreak separation} & B $E_{\max}=0.00726$, N3 $E_{\max}=0.04016$ & \texttt{SUPPORTED\_\allowbreak MODEL\_\allowbreak BEHAVIOR} & \textbf{既存理論で十分（構成的）}：崖位置から従う \\
+\texttt{A\_\allowbreak typeC\_\allowbreak subregimes} & C1 $E_{\max}=0.00385$, C2 $E_{\max}=0.7799$ & \texttt{SUPPORTED\_\allowbreak MODEL\_\allowbreak BEHAVIOR} & \textbf{既存理論で十分（構成的）}：C1 は $S_D(0)=1$ 初期条件で決まる \\
+\texttt{A\_\allowbreak phase\_\allowbreak cliff\_\allowbreak match} & $D=0.228$, $M_0=0.48$（使用行 0.84） & \texttt{SUPPORTED\_\allowbreak MODEL\_\allowbreak BEHAVIOR} & \textbf{既存理論で十分（構成的）}：$\theta_E \pm 5\%$ で窓外。図の破線近似は跳躍時の抑制項 $w_{EI} R_{\mathrm{endo}} I \approx 0.743$ を省略 \\
+\texttt{A\_\allowbreak constitutive\_\allowbreak metrics\_\allowbreak tagged} & $\Delta T_{\mathrm{ret}}=66.2$, $r_{\max}=3048.0$, $\operatorname{Re}\lambda=32.65$ & \texttt{CONSTITUTIVE\_\allowbreak CALIBRATED} & \textbf{既存理論で十分（構成的）}：自己申告通り較正出力 \\
+\texttt{B\_\allowbreak bistable\_\allowbreak ode} & $E^*=0.0100 / 1.6414 / 3.0351$ & \texttt{SUPPORTED\_\allowbreak ANALYTICAL} & \textbf{既存理論で十分}（多項式根） \\
+\texttt{B\_\allowbreak dsnls\_\allowbreak grid\_\allowbreak independent} & $N_x=128\text{--}4096$ 判定不変、床 0.0542 & \texttt{SUPPORTED\_\allowbreak MODEL\_\allowbreak BEHAVIOR} & \textbf{支持（条件付き）}：有色雑音 $\ell_c>0$ のみ成立。白色雑音 $\ell_c=0$ では $N_x\ge 1024$ で UV 核生成（$N_x=1024$ で $E=24.4$ ロック） \\
+\texttt{B\_\allowbreak dsnls\_\allowbreak adaptive\_\allowbreak rk4\_\allowbreak no\_\allowbreak overflow} & 閾値面積 3.884 / 2.375 / 1.680 / 1.410 & \texttt{SUPPORTED\_\allowbreak MODEL\_\allowbreak BEHAVIOR} & \textbf{支持}（警告 0） \\
+\texttt{B\_\allowbreak dsnls\_\allowbreak seed\_\allowbreak robustness} & 超臨界 10/10、亜臨界 0/10 & \texttt{SUPPORTED\_\allowbreak MODEL\_\allowbreak BEHAVIOR} & \textbf{支持}（検証点 $I_0=0.42, 1.60$ は $I_{0,\mathrm{crit}}\approx 0.756$（$\omega=1$）から遠い） \\
+\texttt{B\_\allowbreak receptor\_\allowbreak pitchfork\_\allowbreak capture} & $\Gamma=4$: $\rho=1.036$, 捕捉 100.0\% & \texttt{SUPPORTED\_\allowbreak MODEL\_\allowbreak BEHAVIOR} & \textbf{既存理論で十分（構成的）}：実質 1 次元ピッチフォーク（$\Gamma_c=3.588$）、$T=50$ で 40\% \\
+\texttt{B\_\allowbreak stage1\_\allowbreak composite\_\allowbreak mle} & $\Delta\mathrm{BIC}>6$ 検出力 0.95/1.00/1.00, FPR 0.00 & \texttt{EXISTING\_\allowbreak THEORY\_\allowbreak SUFFICIENT} & \textbf{既存理論で十分}（$\hat{W}$ 非正則により漸近論は判定不能） \\
+\texttt{B\_\allowbreak dbic\_\allowbreak ascertainment\_\allowbreak oc} & 未調整 FPR 0.95, 検出力 1.00 & \texttt{EXISTING\_\allowbreak THEORY\_\allowbreak SUFFICIENT} & \textbf{既存理論で十分}（既知の右打ち切りバイアス） \\
+\texttt{B\_\allowbreak stage2\_\allowbreak right\_\allowbreak truncation} & $k=0.70$ で $W_{\mathrm{rt}}=4.196494660361628$ & \texttt{EXISTING\_\allowbreak THEORY\_\allowbreak SUFFICIENT} & \textbf{既存理論で十分} \\
+\texttt{B\_\allowbreak ricci\_\allowbreak corrected\_\allowbreak geometry} & $R(1)=0.0$, $\eta^*=1.61097$, $R=-162.42$ & \texttt{SUPPORTED\_\allowbreak ARITHMETIC} & \textbf{既存理論で十分（構成的・自己参照）}：判定値は v5.1 実測値の循環参照 \\
+\end{longtable}
+\endgroup
+
+主張単位では、原本 v5.2 の 6 件（\texttt{TypedClaim} の 3 経路すり抜け、自己申告による HOLD 解除、Lint ホモグリフ表の 22 文字欠落、\texttt{all\_finite} のハードコード、近似 fold 線のラベル誤記、白色雑音下での格子独立性）を反証とし、v5.2.1--v5.2.2 の修正 F1--F8 で解消した。公式撤回した 4 項目は本文の主張から除外し、変更履歴（Changelog）に隔離している。
+
+\subsection{Stage 1 推論の較正推移（v5.2.3 $\to$ v5.2.4 $\to$ v5.2.5）}
+
+$\alpha = 0.05$、$B = 999$（棄却条件 $p < \alpha$、外傷 70\% / 平穏 30\% 分割）のもとで実測した全 10 体制の作用特性（OC）を表~\ref{tab:stage1_oc} に示す。区間推定には正確 Clopper--Pearson 95\% 信頼区間 \cite{ClopperPearson1934} を用いた。v5.2.4 および v5.2.5 における $T_{\mathrm{Cox}}$・$T_{\mathrm{raw}}$ は、いずれも $Z_{\mathrm{Cox}}$ と同一のブートストラップ・ドロー上で算出した。
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\caption{Stage 1 推論の全 10 体制における作用特性（$\alpha = 0.05, B = 999, p < \alpha$）。}
+\label{tab:stage1_oc}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{2.9cm} c >{\raggedright\arraybackslash}p{2.6cm} c >{\raggedright\arraybackslash}p{2.6cm} c >{\raggedright\arraybackslash}p{2.3cm}@{}}
+\toprule
+\textbf{体制} & \textbf{役割・経路（$N, R$）} & \textbf{v5.2.3 $T_{\mathrm{raw}}$} & \textbf{v5.2.4 $Z_{\mathrm{Cox}}$ ($n/R$, CP95)} & \textbf{v5.2.4 $T_{\mathrm{raw}}$} & \textbf{v5.2.5 $Z_{\mathrm{Cox}}$ ($n/R$, CP95)} & \textbf{v5.2.5 $T_{\mathrm{raw}}$} & \textbf{最新公式判定内訳} \\
+\midrule
+S1 & サイズ / BOUNDARY, $k_0$ (100, 1000) & 0.000 & 48/1000 = 0.048 $[0.036, 0.063]$ & 0.000 & 継承 & --- & 既存 952, HOLD 48 \\
+S2 & サイズ / BOUNDARY, $k_0$ (200, 1000) & 0.000 & 47/1000 = 0.047 $[0.035, 0.062]$ & 0.000 & 継承 & --- & 既存 953, HOLD 47 \\
+S3 & サイズ / BOUNDARY, $k=1$ (100, 500) & 0.054 & 19/500 = 0.038 $[0.023, 0.059]$ & 0.042 & 継承 & --- & 既存 481, HOLD 19 \\
+F1 & サイズ / FIXED\_W ($W_{\mathrm{rt}}$), $k=0.70$ (200, 500) & 0.008 & 18/500 = 0.036 $[0.021, 0.056]$ & 0.014 & 22/500 = 0.044 $[0.028, 0.066]$ & 0.004 & 既存 478, M1条件付 22 \\
+P1 & 検出力（強） / BOUNDARY (100, 300) & 1.000 & 300/300 = 1.000 $[0.988, 1.000]$ & 1.000 & 継承 & --- & HOLD 300 \\
+P2 & 検出力（強） / BOUNDARY (200, 300) & 1.000 & 300/300 = 1.000 $[0.988, 1.000]$ & 1.000 & 継承 & --- & HOLD 300 \\
+P3 & 窓なし右打切 $M_0$ / BOUNDARY (200, 300) & 1.000 & 300/300 = 1.000 $[0.988, 1.000]$ & 1.000 & 継承 & --- & HOLD 300 \\
+F2 & 検出力（強） / FIXED\_W ($W=20$) (200, 300) & 1.000 & 未測定（実行不能、約 51 h 推定） & --- & 300/300 = 1.000 $[0.988, 1.000]$ & 1.000 & M1条件付 300 \\
+W1 & 検出力（弱） / BOUNDARY (100, 300) & --- & 205/300 = 0.683 $[0.627, 0.736]$ & 0.697 & 継承 & --- & HOLD 205, 既存 95 \\
+W2 & 検出力（弱） / FIXED\_W ($W=15$) (100, 300) & --- & 199/300 = 0.663 $[0.607, 0.717]$ & 0.673 & 202/300 = 0.673 $[0.617, 0.726]$ & 0.693 & M1条件付 202, 既存 98 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+帰無下の $p$ 値一様性（$\mathrm{Uniform}(0,1)$ に対する Kolmogorov--Smirnov $D$）は、v5.2.3 の $T_{\mathrm{raw}}$ で S1 0.314（5--95\% 分位 0.360--0.733）、S2 0.311、S3 0.143、F1 0.167 と極端に偏っていたのに対し、$Z_{\mathrm{Cox}}$ では v5.2.4 の S1 0.022・S2 0.019・S3 0.038・F1 0.049、さらに v5.2.5 の F1 で 0.030（$p = 0.747$）まで改善した。
+
+独立交差検証として v5.2.4 で実施した完全二重ブートストラップ（Beran prepivoting \cite{Beran1988}、$B_1 = B_2 = 199$）では、帰無体制 DB1（$N=100, R=150$）の棄却率が 12/150 = 0.080（95\% CP $[0.042, 0.136]$、KS $D = 0.123, p = 0.019$；同データ上の単段 $p$ は 0/150）、弱対立 DB2（$N=100, R=100$）が double 0.630 / single 0.680 であった。DB1 は $R = 150$ の精度不足かつ KS $p = 0.019$ のため $Z_{\mathrm{Cox}}$ の独立裏付けとしては判定不能となり、v5.2.5 プロトコルで公式手法から除外（retired）した。
+
+\subsection{v5.2.5 実行前自己記録基準の判定および再現性・格子被覆監査}
+
+v5.2.5 の公式実行は無改変・単一パスで完走した（2026-11-29 09:29:37--09:37:43 JST、壁時計 486.1 s、終了コード 0、中断再開なし）。実行前自己記録ファイル（\texttt{prereg\_v5\_2\_5\_stage1\_oc.json}、SHA-256 \texttt{17e8a1fb...c245}）に記載された成功基準と実測判定を表~\ref{tab:v525_criteria} に示す。
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{v5.2.5 実行前自己記録ファイルにおける成功基準（逐語）と実測判定。}
+\label{tab:v525_criteria}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{6.2cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{2.4cm} @{}}
+\toprule
+\textbf{基準名} & \textbf{実行前自己記録文（逐語）} & \textbf{実測結果} & \textbf{判定} \\
+\midrule
+\texttt{F1\_\allowbreak size\_\allowbreak calibration} & Z\_Cox rejection rate 95\% CP interval intersects [0.03, 0.07] with upper bound <= 0.08; KS D strictly improved over v5.2.3 F1 (0.167); surface\_fallback\_total == 0 & CP95 $[0.0278, 0.0659]$, KS $D = 0.030 < 0.167$, \texttt{fb = 0} & \textbf{PASS} \\
+\texttt{F2\_\allowbreak strong\_\allowbreak power} & Z\_Cox power >= 0.95 (closing the strong\_power criterion jointly with frozen v5.2.4 P1=1.000, P2=1.000); surface\_fallback\_total == 0; 100\% of rejections classified M1\_PHYSICAL\_PHASE\_SUPPORTED\_CONDITIONAL & 300/300 = 1.000（CP95 下限 0.988）, M1条件付 300, \texttt{fb = 0} & \textbf{PASS}（事後拡張格子上） \\
+\texttt{W2\_\allowbreak weak\_\allowbreak power\_\allowbreak diagnostics} & Interior power (0.05 < power < 0.95) reported for Z\_Cox vs T\_Cox vs T\_raw; surface\_fallback\_total == 0 & $Z_{\mathrm{Cox}}$ 0.673 / $T_{\mathrm{Cox}}$ 0.657 / $T_{\mathrm{raw}}$ 0.693, \texttt{fb = 0} & \textbf{PASS} \\
+\texttt{fallback\_\allowbreak safety} & Deliberate out-of-grid 2D eval\_s fallback at (k=0.85, lam/W=0.01) completes in < 5.0 s (non-recursive) & \texttt{eval\_s = 0.345 s}, \texttt{eval\_m = 0.3518 s}, 呼び出し 2 回（$m=-7.294, s=2.013$） & \textbf{PASS} \\
+\texttt{joint\_\allowbreak strong\_\allowbreak power} & F2 基準文中の「jointly with frozen v5.2.4 P1=1.000, P2=1.000」 & P1 1.000, P2 1.000, F2 1.000 & \textbf{PASS}（F2 条件継承） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+独立監査スクリプトによる追加照合では、F1・F2・W2 の全データ MLE および抽出ブートストラップ標本（計 2,200 点）の 100\% が拡張 2 次元格子 $[0.25, 2.0] \times [0.02, 4.0]$ の内側に収まり（F2 の $\hat{\lambda}/W$ はデータ 0.094--0.138、ブートストラップ標本 0.077--0.147）、v5.2.4 との再現性も W2 で Fisher 正確検定 $p = 0.862$（202/300 対 199/300）、F1 で $p = 0.629$（22/500 対 18/500）と統計的に整合した。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figs/fig_stage1_v525_complete_OC.png}
+  \caption{Stage 1 全 10 体制の統合作用特性（S1--S3・P1--P3・W1 は凍結 v5.2.4、F1・F2・W2 は v5.2.5）。なお、図タイトルの ``Fresh Data Seeds'' が示すとおり、完全に新規分離されているのはデータシードと 2D 曲面シードであり、ブートストラップシードは v5.2.3/v5.2.4 と重複する（§6.3）。}
+  \label{fig:stage1_v525}
+\end{figure}
+
+\section{考察（Discussion）}
+
+\begin{enumerate}
+  \item \textbf{スチューデント化 Cox 中心化の利得はサイズ較正にあり、検出力向上ではない。} $Z_{\mathrm{Cox}}$ は、$k_0$ 帰無下で 0/1000 まで潰れていた単段 $T_{\mathrm{raw}}$ のサイズを名目水準 0.05 近傍へ回復させ、$p$ 値の一様性（KS $D$）を 1 桁縮小した。一方で弱対立仮説における検出力は、v5.2.4 W1（0.683 対 0.697）、v5.2.4 W2（0.663 対 0.673）、v5.2.5 W2（0.673 対 0.693）のいずれにおいても $Z_{\mathrm{Cox}}$ が $T_{\mathrm{raw}}$ を MC 誤差内でわずかに下回った。$\hat{k} \approx 1$ 近傍の弱対立領域では $T_{\mathrm{raw}}$ 自体が過度に保守的にならないため、「$Z_{\mathrm{Cox}}$ は $T_{\mathrm{raw}}$ より検出力に優れる」という主張は反証された。
+  \item \textbf{強対立体制は手法間の識別力を与えない。} P1・P2・F2 のいずれも $Z_{\mathrm{Cox}}, T_{\mathrm{Cox}}, T_{\mathrm{raw}}$ の全統計量で検出力 1.000 に達し、天井に張り付いている。これは検定の基本的な検出力確認にとどまり、統計量間の優劣を示す根拠にはならない。
+  \item \textbf{F6 規則と「M1 条件付き」判定の正しい解釈。} 確認窓未知の BOUNDARY 経路では、P1・P2・P3 の棄却 300/300 がすべて \texttt{EPISTEMIC\_HOLD\_ASCERTAINMENT\_UNCONTROLLED} に捕捉され、窓なしの右打ち切り $M_0$（P3）を $M_1$ として誤支持する偽陽性は 0 件に封じられた。同時に、P1・P2 の検出力も $M_1$ 支持の証拠としては機能しない。$M_1$ 条件付き判定が生じるのは FIXED\_W 経路のみであり、F1 の帰無下でも 22/500（4.4\%）が \texttt{M1\_PHYSICAL\_PHASE\_SUPPORTED\_CONDITIONAL} と判定されるが、これは名目 $\alpha = 0.05$ の設計上の第 1 種過誤であって物理的証明ではない。
+  \item \textbf{尺度不変性は実務帯域に限られる。} 凍結コード \texttt{fit\_trunc\_exp\_mle} の \texttt{log\_rate} 探索境界 $[-8, 4]$ により、BOUNDARY 経路における $T$ の尺度不変性は一般には成立せず（v5.2.4 監査で $k = 0.15$ 時に最大変化 17889、$k = 4.0$ で 0.441）、一般命題としては反証された。ただし v5.2.5 の帯域自己検査では内部帯 $k \in [0.34, 1.27]$ の最大誤差が $1.9 \times 10^{-10}$ 以下であり、本監査で観測された $\hat{k}$ 範囲（0.38--1.42）における実務影響は小さい。
+  \item \textbf{非再帰フォールバックによる計算安全性の回復。} v5.2.4 では 2 次元格子外の \texttt{eval\_s} が入れ子再帰（37.8 s/回、F2 全体で推定約 51 h）を引き起こしたが、v5.2.5 の格子拡張と非再帰化により、公式ランでのフォールバックは 0 回、意図的な格子外点でも 0.345 s で安全に終了することが実証された。
+\end{enumerate}
+
+\section{適用範囲と限界（Scope and Limitations）}
+
+\subsection{適用範囲・構成的性質および限界（v5.2.2 監査確定版）}
+
+\texttt{v5.2.2-frozen} の監査で確定した適用範囲と構成的性質の宣言を、以下そのまま収録する。
+
+\begin{quote}
+本研究の数値実装（Module A：7 状態脳内崩壊 ODE、Module B：空間有色雑音 1 次元 dSNLS・$O(N)$ 球面飽和受容体 B・打ち切り生存時間検定）は、相互に独立した 2 モジュールとして構成されており、脳内 ODE から環境 PDE への物理的写像（連成）は仮定・実装していない。v5.2.2 の 17 検証ゲートは全項目通過（exit 0）したが、v5.1 監査を受けた後のパラメータ再設計（Module A における 13 パラメータの変更、有色雑音相関長 $\ell_c = 0.50$ の導入、受容体 B の飽和関数および積分時間 $T = 200$ の再定義）を含むため、真の意味での事前登録検証ではなく、\textbf{パラメータ再設計後の構成的再現（constructive reproduction）}として位置づけられる。
+
+具体的な感度・統計的制約として、① Module A の相図境界（厳密二分法 $D_{\mathrm{crit}} = 0.2573, M_{0,\mathrm{crit}} = 0.4503$）は $\theta_E$ の $\pm 5\%$ 摂動で設定窓を外れること、② $\Delta T_{\mathrm{ret}} = 66.2\,\mathrm{s}$・$r_{\max} = 3048$・$\operatorname{Re}\lambda_{\max} = 32.65\,\mathrm{s}^{-1}$ は較正定数および式上限から決まる構成的出力であること、③ 受容体 B の捕捉率は時間窓に依存すること（$\Gamma = 4$ で $T = 50$ 時 40\%、$T = 200$ 時 100\%）、④ Stage 1 における $\hat{W} = \max(t)$ はサポート境界の非正則推定量であるため BIC および Vuong 検定の標準漸近理論は厳密には成立せず、また実データ判定には独立に測定された観測窓 $W_{\mathrm{obs}}$ の投入が不可欠であること（未補正の右打ち切りデータでは偽陽性率 0.92--0.99）、⑤ 自由文を対象とする補助文字列 lint は言い換えに対して不完全であり、認識論的境界の強制は構造型 \texttt{TypedClaim} に依拠することを明示する。本モデルの出力および $r(t)$・Silent Abort 等の呼称はすべて L0--L3 の数理量・ラベルにとどまり、主観的体験や存在論的継続性について肯定・否定のいずれも主張しない。
+\end{quote}
+
+\noindent\textbf{§6.1 に対する補足注記（v5.2.3--v5.2.5 照合反映）}
+\begin{itemize}
+  \item \textbf{Lint 誤ブロック率の併記}：v5.2.2 の補助文字列 Lint における良性誤ブロック率は、第 2 ラウンド（50 項目）で 1/15、第 1 ラウンド（66 項目）で 4/18 である。
+  \item \textbf{非正則境界 LR 検査の標本構造}：指数分布 $N = 100$ の非正則性実測値は、70/30 の 2 群分割ではなく単一群 \texttt{rng.exponential(1.0, 100)} の 2,000 反復による結果である（v5.2.3 監査再実行で $2\Delta\mathrm{LL}$ の平均 2.16、$P(>3.84) = 0.166$；図~\ref{fig:audit_v52}F の v5.2 初回監査ランでは平均 2.20、$P(>3.84) = 0.175$）。
+  \item \textbf{Stage 1 公式検定の更新}：上記 ④ の $\Delta\mathrm{BIC}$ および Vuong $Z$ は v5.2.3 以降、漸近の非公式参考値へ格下げされ、公式検定は v5.2.4/v5.2.5 のスチューデント化 Cox 中心化ブートストラップ $Z_{\mathrm{Cox}}$ へ置き換わっている。
+\end{itemize}
+
+\subsection{v5.2.2 / v5.2.3 監査から引き継ぐ限界}
+
+\begin{itemize}
+  \item Module A の 13 パラメータは v5.1 から全面的に変更されており、相図合格窓（$D \in [0.22, 0.32], M_0 \in [0.40, 0.50]$）に事前登録の証拠はなく、$\theta_E$ の $\pm 5\%$ 摂動で崖が窓から逸脱する。
+  \item Ricci 曲率ゲートの判定基準（$\eta^* = 1.6110, R = -162.42$）は v5.1 監査の実測値をそのまま流用した自己参照チェックであり、曲率式自体の導出はコード検証の範囲外である。
+  \item dSNLS の格子非依存性は有色雑音（$\ell_c > 0$）へのモデル再定式化のもとでのみ成り立ち、白色雑音（$\ell_c = 0$）では $N_x = 1024$ で UV 核生成による誤ロックが再発する。
+  \item 補助文字列 Lint の意味的完全性は判定不能である。
+  \item FIXED\_W 経路でも、平穏群の上端 $W$ は依然として $\max(t)$ による境界推定のままであり、正則化は部分的である。
+\end{itemize}
+
+\subsection{v5.2.4 / v5.2.5 で新たに加わった限界・逸脱}
+
+\begin{itemize}
+  \item \textbf{2 次元格子拡張と基準の事後性（post-hoc）}：$\lambda/W_{\mathrm{obs}}$ 格子の下限拡張（0.10 $\to$ 0.02、$n_\lambda$: 7 $\to$ 10）、成功基準の数値、および DB1/DB2 の除外判断は、いずれも v5.2.4 で F2 の MLE が格子下端を割った実測を見た後に決定された。したがって v5.2.5 の F2 は「事後的に拡張した 2 次元格子＋新規データシードによる条件付き確認値」であり、真の意味での事前計画確証検定ではない。
+  \item \textbf{ブートストラップシードの重複}：v5.2.5 の \texttt{prereg} ファイルには \texttt{20261201 + idx} が v5.2.3/v5.2.4 と互いに素（disjoint）と記載されているが、整数範囲 20261201--20261700 の 500 個すべてが v5.2.3（20261129--20262128）および v5.2.4（20261130--20262129）と重複しており、かつ \texttt{idx = 0..299} は F1・F2・W2 間で共通である。完全に新規なのはデータシード（525021/525022/525032）と 2D 曲面シード（5252001）のみである。
+  \item \textbf{来歴ハッシュ表記の不一致}：v5.2.5 の \texttt{prereg} ファイルが「frozen v5.2.4 manifest (\texttt{a45b63eb...})」と記載したハッシュは、\texttt{FREEZE\_MANIFEST.json} 本体（実測 \texttt{25b91a5f...1588}）ではなく、同マニフェスト内に収録された結果ファイル \texttt{results/stage1\_v524\_OC\_deviation\_run.json} のダイジェスト（実測 \texttt{a45b63eb...fe1a}）である。本稿では実測 SHA を正本とし、ラベル不一致を来歴照合メモとして保存した。
+  \item \textbf{v5.2.4 公式実行の停止と逸脱ランナー}：v5.2.4 の無改変公式ランは F2 で停止したため、S1--W2（F2 除く）および DB1/DB2 は無改変モジュールをインポートするチェックポイント付き逸脱ランナーで取得した（S1--P3 は公式ログと完全一致）。
+  \item \textbf{自己検査ラベルの軽微な齟齬}：v5.2.5 の自己検査で「既知の非不変域」とラベルされた $k = 0.20$ は実測で $5.2 \times 10^{-11}$ と不変であり、非不変が確認されたのは $k = 2.00$（0.0375）のみであった。
+  \item \textbf{実データ未適用と自己記録の限界}：v5.2.3--v5.2.5 の実行前ハッシュはローカル環境での自己記録にとどまる。また、本稿の全数値は合成シミュレーションに基づくものであり、実際の疫学・事例データへの適用は行っていない。
+\end{itemize}
+
+\section{結論および主張範囲の統合（Conclusion）}
+
+\texttt{v5.2.2-frozen} の 17 ゲートは全項目 PASS したが、独立監査の結果、12 ゲートは既存理論または構成的再現に還元され、独立支持は 4 ゲート（構造型ファイアウォール、有色雑音 dSNLS の格子独立性、適応 RK4 の無警告収束、閾値遠方でのシード頑健性）にとどまる。Stage 1 推論については、スチューデント化 Cox 中心化ブートストラップ（$Z_{\mathrm{Cox}}$）によって、BOUNDARY・FIXED\_W 両経路における帰無サイズの較正と $p$ 値一様性の回復が確立した。確認窓既知の条件下における強対立検出力（F2）も新規データシードで 1.000 を確認したが、これは事後拡張格子上の条件付き確認値であり、窓未知の BOUNDARY 棄却は F6 規則によりすべて保留される。また、弱対立で $Z_{\mathrm{Cox}}$ が $T_{\mathrm{raw}}$ より高検出力であるという仮説は反証され、二重ブートストラップによる独立裏付けは判定不能のまま残る。
+
+\subsection{統合主張範囲表（v5.2.3 $\to$ v5.2.5）}
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{4.2cm}}
+\caption{CCSRA / CORENO v5.2 系の統合主張範囲と最終監査クラス。}
+\label{tab:claim_scope} \\
+\toprule
+\textbf{主張項目} & \textbf{v5.2.3（$T_{\mathrm{raw}}$）} & \textbf{v5.2.4（$Z_{\mathrm{Cox}}$ / DB）} & \textbf{v5.2.5（FIXED\_W）} & \textbf{最終監査クラス} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\scriptsize\itshape （表~\ref{tab:claim_scope} 続き）} \\
+\toprule
+\textbf{主張項目} & \textbf{v5.2.3（$T_{\mathrm{raw}}$）} & \textbf{v5.2.4（$Z_{\mathrm{Cox}}$ / DB）} & \textbf{v5.2.5（FIXED\_W）} & \textbf{最終監査クラス} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\texttt{v5.2.2-frozen} 17 ゲート & 17/17 PASS（同一値） & --- & --- & \textbf{構成的再現}：支持 4 / 既存・構成 12 / 判定不能 1 / 反証 0 \\
+BOUNDARY 帰無サイズ較正（S1/S2/S3） & 0.000 / 0.000 / 0.054 & 0.048 / 0.047 / 0.038 & 継承 & \textbf{支持} \\
+FIXED\_W 帰無サイズ較正（F1） & 0.008（KS $D=0.167$） & 0.036（KS $D=0.049$） & 0.044（KS $D=0.030$） & \textbf{支持}（新規データシード・ブートストラップシード重複） \\
+強対立検出力（BOUNDARY：P1/P2） & 1.000 / 1.000（HOLD） & 1.000 / 1.000（HOLD） & 継承 & \textbf{検出力は支持}（$M_1$ 支持は不可・HOLD） \\
+強対立検出力（FIXED\_W：F2） & 1.000（$T_{\mathrm{raw}}$） & 未測定（実行不能） & 1.000（M1条件付） & \textbf{支持（条件付き）}：事後拡張格子＋新規データシード \\
+F6 安全性（P3：窓なし棄却は HOLD） & 300/300 HOLD & 300/300 HOLD & 継承 & \textbf{既存理論で十分（構成的）} \\
+弱対立で $Z_{\mathrm{Cox}}$ が $T_{\mathrm{raw}}$ より高検出力 & --- & W1 0.683 vs 0.697, W2 0.663 vs 0.673 & W2 0.673 vs 0.693 & \textbf{反証} \\
+弱対立検出力の再現（W2） & --- & 0.663 & 0.673（Fisher $p=0.862$） & \textbf{支持}（内部値として報告） \\
+二重ブートストラップによる独立裏付け & --- & DB1 0.080（KS $p=0.019$） & 除外（retired） & \textbf{判定不能} \\
+$T$ の尺度不変性（BOUNDARY） & --- & 一般に不成立 & $k\in[0.34,1.27]$ で $\le 1.9\times 10^{-10}$ & \textbf{帯内のみ条件付き支持、一般には反証} \\
+2 次元フォールバックの計算安全性 & --- & 入れ子 37.8 s/回 & 非再帰 0.345 s & \textbf{支持} \\
+主観的経験・存在論的継続性 & 主張なし & 主張なし & 主張なし & \textbf{主張しない（Claim Firewall）} \\
+\end{longtable}
+\endgroup
+
+\section*{変更履歴（Changelog）：公式に撤回・訂正された主張}
+
+以下の 4 項目は v5.1 監査を受けて v5.2 で公式に撤回または訂正されており、本稿の本文主張からは完全に除外されている（表~\ref{tab:changelog}）。
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{v5.2 で公式に撤回または訂正された 4 項目。}
+\label{tab:changelog}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{5.4cm} >{\raggedright\arraybackslash}p{3.8cm} @{}}
+\toprule
+\textbf{撤回・訂正項目} & \textbf{旧版（v5.1 以前）の主張} & \textbf{撤回・訂正の理由} & \textbf{監査での確認} \\
+\midrule
+\textbf{ODE$\times$PDE 連成} & 脳内 ODE から環境 PDE への物理的写像による連成計算 & 写像は未導出・未実装で定数入力のみだったため、v5.2 で独立 2 モジュールへ分離し呼称を撤回 & 撤回を確認（元主張の反証を維持） \\
+\textbf{N3 睡眠リバウンド $+82.85\,\mathrm{s}$} & 低酸素性脳幹リバウンドによる保持窓 $+82.85\,\mathrm{s}$ 拡大 & 図上マーカーのみで未実装だったため範囲外とし、亜臨界 \texttt{N3\_QUIET}（$M_0=0.35$）の実シミュレーションへ置換 & 撤回を確認（元主張は判定不能のまま） \\
+\textbf{保存系 ZS 面積による dSNLS 励起予測} & 保存系 NLS の Zakharov--Shabat 面積 $\pi/(2\sqrt{\kappa})$ が散逸系 dSNLS 励起を予測 & 実測閾値面積（3.884 / 2.375 / 1.680 / 1.410、$\omega=0.5/1/2/4$）は $\omega$ に依存し不一致。可積分極限の参考量へ格下げ & 予測主張の反証を維持、撤回は妥当 \\
+\textbf{Ricci 曲率最小が $\eta = \sqrt{2}$} & 有限 $\kappa = 1.50$ における負の最大曲率が $\eta = \sqrt{2}$（$R = -147.0$） & $\sqrt{2}$ は弱利得分子のみの極値。真の最小 $\eta^* = 1.61097$（$R = -162.42$）へ訂正 & 訂正を確認（ゲート基準値は自己参照で循環的） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{データ・コードの入手可能性（Data and Code Availability）}
+
+凍結ソース（v5.2.3）、実行前自己記録ファイル（\texttt{prereg}）、実行ランナー、結果 JSON、独立監査スクリプト、実行ログ、および各版 \texttt{FREEZE\_MANIFEST} は、付録 A（表~\ref{tab:provenance}）記載の SHA-256 ダイジェストを保持したまま公開リポジトリ \url{https://github.com/osskosc-lab/CCSRA-CORENO-v5.2.5-Audit-Release}（タグ \texttt{v5.2.5-audit-release}）にアーカイブされている（DOI：Zenodo アーカイブ連携予定、タグ発行後に刻印）。実行環境は Python 3.13.5、NumPy 2.5.5、SciPy 1.18.1、Matplotlib 3.11.2（CPU, Linux）である。
+
+\appendix
+\section{来歴表（主要数値の出典ファイルと SHA-256）}
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.9cm} >{\raggedright\arraybackslash}p{6.4cm}}
+\caption{本文主要数値の出典ファイルと SHA-256 ダイジェスト一覧。}
+\label{tab:provenance} \\
+\toprule
+\textbf{数値・記録項目} & \textbf{出典ファイル} & \textbf{SHA-256} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\scriptsize\itshape （表~\ref{tab:provenance} 続き）} \\
+\toprule
+\textbf{数値・記録項目} & \textbf{出典ファイル} & \textbf{SHA-256} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+17 ゲート実測値（v5.2.2） & \texttt{ccsra-v52/runs/r2\_\allowbreak v5\_\allowbreak 2\_\allowbreak 2/v5\_\allowbreak 2\_\allowbreak 2\_\allowbreak audit\_\allowbreak results.json} & \texttt{0b43b70422d1bd89a9cea3c5358c78e0\allowbreak 5e2d4da9670a379bb3afbc1f9e894a22} \\
+17 ゲート監査分類・13 パラメータ変更・撤回項目・0.743 & \texttt{ccsra-v52/CCSRA\_\allowbreak CORENO\_\allowbreak V5\_\allowbreak 2\_\allowbreak Audit\_\allowbreak Report.pdf} & \texttt{c0f758668d211ab73b2bbc77f2f49679\allowbreak fcb8f645a774efc064eb1ccb265136b0} \\
+17 ゲート再実行（v5.2.3） & \texttt{ccsra-v523/runs/r3\_\allowbreak v5\_\allowbreak 2\_\allowbreak 3/v5\_\allowbreak 2\_\allowbreak 3\_\allowbreak audit\_\allowbreak results.json} & \texttt{bad17db114ab20cd30ac55d5e8b29a67\allowbreak 77b66b6e9609346d96adf3cbfa998958} \\
+v5.2.3 Stage 1 $T_{\mathrm{raw}}$ OC 実測値 & \texttt{ccsra-v523/results/stage1\_\allowbreak bootstrap\_\allowbreak OC.json} & \texttt{4f408d4fccc0ae1a9824f9c7a6c3e66b\allowbreak bc6e35c213650e33d92fd34d938a0496} \\
+v5.2.3 凍結マニフェスト & \texttt{ccsra-v523/manifest/FREEZE\_\allowbreak MANIFEST.json} & \texttt{cf07b9b4a3b6b524a963b0341dd5f809\allowbreak 13b02dc5a040ce5bbc17e020fabcb8e3} \\
+v5.2.3 監査報告書（Lint 1/15・4/18、単一群指数 2000 反復） & \texttt{docx/ccsra-v523/CCSRA\_\allowbreak CORENO\_\allowbreak V5\_\allowbreak 2\_\allowbreak 3\_\allowbreak Audit\_\allowbreak Report.pdf} & \texttt{d9f544e7ba401bbd8cdbc5ca73b491ea\allowbreak 0a0f5532245e13a58fc882e3b9193916} \\
+v5.2.4 S1--W2（$Z_{\mathrm{Cox}}/T_{\mathrm{Cox}}/T_{\mathrm{raw}}$）・DB1/DB2 & \texttt{ccsra-v524/results/stage1\_\allowbreak v524\_\allowbreak OC\_\allowbreak deviation\_\allowbreak run.json} & \texttt{a45b63eb6e4d9392cc2c2d6f365d58da\allowbreak 1371ebd9bc8b0b62ca7bd3fc53b0fe1a} \\
+v5.2.4 尺度依存性・F2 $\lambda/W$ 範囲 & \texttt{ccsra-v524/audit/audit\_\allowbreak B.json} & \texttt{5dce058fc9ebd6ddbbf3e3377601fed0\allowbreak 79334ba29735237de76d11ce061ed6b1} \\
+v5.2.4 F2 約 51 h 推定・フォールバック 37.8 s & \texttt{ccsra-v524/audit/audit\_\allowbreak F2\_\allowbreak estimate.json} & \texttt{575ed6cd93688675c14b300341f7c2f4\allowbreak 52c585bd0fef92ee17e5f69f88edc35c} \\
+v5.2.4 凍結マニフェスト & \texttt{ccsra-v524/manifest/FREEZE\_\allowbreak MANIFEST.json} & \texttt{25b91a5fbe6d8d91ec09a6b14ce93898\allowbreak 57962583d49a87d037a68895ee0c1588} \\
+v5.2.4 監査報告書 & \texttt{docx/ccsra-v524/CCSRA\_\allowbreak CORENO\_\allowbreak V5\_\allowbreak 2\_\allowbreak 4\_\allowbreak Stage1\_\allowbreak OC\_\allowbreak Audit\_\allowbreak Report.pdf} & \texttt{91829ce637b6bdf6ca36e13afdf94b5c\allowbreak 030458cf873b7e1fab16d3b6dabc9fb4} \\
+v5.2.5 F1/F2/W2・自己検査・基準判定 & \texttt{ccsra-v525/stage1\_\allowbreak v525\_\allowbreak OC.json} & \texttt{ed8192ada0e2e53aff34dc215b506049\allowbreak 6133ead6ca3554da53fd567ffd7aa6d0} \\
+v5.2.5 実行前自己記録 JSON & \texttt{ccsra-v525/prereg\_\allowbreak v5\_\allowbreak 2\_\allowbreak 5\_\allowbreak stage1\_\allowbreak oc.json} & \texttt{17e8a1fb40364da978e4daf600088ffc\allowbreak 44abe77d86dd5dfa7c01c999e4d4c245} \\
+v5.2.5 来歴照合・シード重複・再現性監査 & \texttt{ccsra-v525/audit/audit\_\allowbreak summary.json} & \texttt{bca032f30f0954fb401b30344f6e985f\allowbreak 94ff41167838688dd6f43968ca1d67d6} \\
+v5.2.5 2D 格子被覆監査 & \texttt{ccsra-v525/audit/audit\_\allowbreak ranges.json} & \texttt{48a1b7f6e0178add7f67e79f5712a711\allowbreak a6c658ca0f767b0a8face012e80b6ae7} \\
+v5.2.5 凍結マニフェスト & \texttt{ccsra-v525/manifest/FREEZE\_\allowbreak MANIFEST.json} & \texttt{f8db1ea00e70cb1e7ef68a74da4e0fe1\allowbreak f4bdd3d625752e585e8c77b21304480a} \\
+v5.2.5 最終 Stage 1 OC 報告書 & \texttt{docx/ccsra-v525/CCSRA\_\allowbreak CORENO\_\allowbreak V5\_\allowbreak 2\_\allowbreak 5\_\allowbreak Final\_\allowbreak Stage1\_\allowbreak OC\_\allowbreak Report.pdf} & \texttt{69a47fede4030874cf39f7fefe338d93\allowbreak 995b7613830e4a030c60c56c4a3f4b10} \\
+凍結 src：Module A & \texttt{ccsra-v523/src/module\_\allowbreak a\_\allowbreak coreno\_\allowbreak ode\_\allowbreak v5\_\allowbreak 2.py} & \texttt{4811ec9ae5e2f06a38825acf12a5fad0\allowbreak 8032d681c53302749d10da577701ed1a} \\
+凍結 src：Module B & \texttt{ccsra-v523/src/module\_\allowbreak b\_\allowbreak ccsra\_\allowbreak reservoir\_\allowbreak v5\_\allowbreak 2.py} & \texttt{1b798bcaadb1ccc6f99cceb9d4505f6c\allowbreak ff78ccb1fa7c636edf00cfc740c3a321} \\
+凍結 src：Claim Firewall & \texttt{ccsra-v523/src/claim\_\allowbreak firewall\_\allowbreak v5\_\allowbreak 2.py} & \texttt{d6edff2dd23559eb2fef939dbea14b6b\allowbreak 181b63d2dd5be9ac499ccdc4a6271c68} \\
+\end{longtable}
+\endgroup
+
+\noindent\textbf{来歴照合メモ（provenance discrepancy、逐語保存）}：\texttt{prereg\_v5\_2\_5\_stage1\_oc.json} の記載は ``\texttt{S1, S2, S3, P1, P2, P3, W1 inherited unchanged from frozen v5.2.4 manifest (a45b63eb...); DB1/DB2 archived as compute-prohibitive / undecidable and retired from official protocol}'' である。実測では \texttt{a45b63eb...} は \texttt{results/stage1\_v524\_OC\_deviation\_run.json}、\texttt{FREEZE\_MANIFEST.json} 本体は \texttt{25b91a5fbe6d8d91ec09a6b14ce9389857962583d49a87d037a68895ee0c1588} である。
+
+\noindent\textbf{図版出典}：図 1・図 2 は \texttt{ccsra-v523/runs/r3\_v5\_2\_3/}（v5.2.2 \texttt{r2} とバイト単位で同一）、図 3 は \texttt{ccsra-v52/figs/fig\_audit\_v52.png}、図 4 は \texttt{ccsra-v525/fig\_stage1\_v525\_complete\_OC.png} である。
+
+\begin{thebibliography}{9}
+
+\bibitem{Beran1988}
+Beran, R. (1988). Prepivoting test statistics: A bootstrap view of asymptotic refinements. \textit{Journal of the American Statistical Association}, 83(403), 687--697.
+
+\bibitem{ClopperPearson1934}
+Clopper, C. J., \& Pearson, E. S. (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. \textit{Biometrika}, 26(4), 404--413.
+
+\bibitem{Cox1961}
+Cox, D. R. (1961). Tests of separate families of hypotheses. \textit{Proceedings of the Fourth Berkeley Symposium on Mathematical Statistics and Probability}, 1, 105--123.
+
+\bibitem{Cox1962}
+Cox, D. R. (1962). Further results on tests of separate families of hypotheses. \textit{Journal of the Royal Statistical Society: Series B}, 24(2), 406--424.
+
+\bibitem{Vuong1989}
+Vuong, Q. H. (1989). Likelihood ratio tests for model selection and non-nested hypotheses. \textit{Econometrica}, 57(2), 307--333.
+
+\bibitem{WilsonCowan1972}
+Wilson, H. R., \& Cowan, J. D. (1972). Excitatory and inhibitory interactions in localized populations of model neurons. \textit{Biophysical Journal}, 12(1), 1--24.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,138 @@
+{
+ "protocol": "CCSRA-CORENO-v5.2.5-final-FIXED_W-OC",
+ "frozen_at_utc": "2026-11-29T00:40:50Z",
+ "frozen_at_jst": "2026-11-29T09:40:50+09:00",
+ "official_run": {
+  "start_jst": "2026-11-29T09:29:37+09:00",
+  "end_jst": "2026-11-29T09:37:43+09:00",
+  "wall_s": 486.1,
+  "exit_code": 0,
+  "resumed": false
+ },
+ "environment": {
+  "python": "3.13.5",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2",
+  "reportlab": "5.1.0",
+  "nproc": 8,
+  "workers": 7
+ },
+ "files": [
+  {
+   "path": "audit/audit_ranges.json",
+   "bytes": 1648,
+   "sha256": "48a1b7f6e0178add7f67e79f5712a711a6c658ca0f767b0a8face012e80b6ae7"
+  },
+  {
+   "path": "audit/audit_ranges.log",
+   "bytes": 1013,
+   "sha256": "ec7e2f7d6d1b00089cd9bf48e924cc6595a119135447d8db9ab82e22ca2f9c10"
+  },
+  {
+   "path": "audit/audit_ranges.py",
+   "bytes": 2095,
+   "sha256": "5582cead6143321a40a8ce262fbf5a9369b8adefc5b3f403d6e796ed7b12c677"
+  },
+  {
+   "path": "audit/audit_summary.json",
+   "bytes": 3545,
+   "sha256": "bca032f30f0954fb401b30344f6e985f94ff41167838688dd6f43968ca1d67d6"
+  },
+  {
+   "path": "audit/audit_summary.py",
+   "bytes": 4061,
+   "sha256": "c53e6aee5fe1ea80470bd39db16301ac033e3f7d54e315e147ebb7a79d5aca87"
+  },
+  {
+   "path": "fig_stage1_v525_complete_OC.png",
+   "bytes": 129163,
+   "sha256": "aa6de2933222c9d22d8c2adc9a189b8367240a71e993c7d7d84e121e3c0da157"
+  },
+  {
+   "path": "logs/DEVIATION_LOG.md",
+   "bytes": 2676,
+   "sha256": "1fbdce1e7c2614146c842bff0487f09fd84d893f083ace73694a4135ad3bca41"
+  },
+  {
+   "path": "logs/exitcode.txt",
+   "bytes": 7,
+   "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061"
+  },
+  {
+   "path": "logs/run_official.log",
+   "bytes": 1107,
+   "sha256": "f2731361c128bea51af2d8d5b7db0bf8cd637f653558d025b459af415b9fb726"
+  },
+  {
+   "path": "logs/t_end",
+   "bytes": 21,
+   "sha256": "f642f9c68738393dd3c3ce2cc7e826a7271be64a3f266d8e280be2c36c81d4a7"
+  },
+  {
+   "path": "logs/t_start",
+   "bytes": 21,
+   "sha256": "3fcb6de095175b5fd392bc8621ef633fcd96e8d80612b7460d0742d430eafe04"
+  },
+  {
+   "path": "prereg_v5_2_5.sha256",
+   "bytes": 317,
+   "sha256": "289dbdcf75fc0feebdd33ab7c35b11c501af3642d727ec2cd91d676c4594d88e"
+  },
+  {
+   "path": "prereg_v5_2_5_stage1_oc.json",
+   "bytes": 2541,
+   "sha256": "17e8a1fb40364da978e4daf600088ffc44abe77d86dd5dfa7c01c999e4d4c245"
+  },
+  {
+   "path": "report/CCSRA_CORENO_V5_2_5_Final_Stage1_OC_Report.pdf",
+   "bytes": 164663,
+   "sha256": "69a47fede4030874cf39f7fefe338d93995b7613830e4a030c60c56c4a3f4b10"
+  },
+  {
+   "path": "report/build_report.py",
+   "bytes": 19597,
+   "sha256": "12c9e465410b1993099d819a797d782d7a96e4fd17372be4af58b46351026412"
+  },
+  {
+   "path": "run_v5_2_5_oc_audit.py",
+   "bytes": 13904,
+   "sha256": "65562940b2cdbeb570f9735cc1356d29627c0f06ec2f4d4799275e434ebc4018"
+  },
+  {
+   "path": "stage1_v525_OC.json",
+   "bytes": 42004,
+   "sha256": "ed8192ada0e2e53aff34dc215b5060496133ead6ca3554da53fd567ffd7aa6d0"
+  },
+  {
+   "path": "stage1_v5_2_5_cox.py",
+   "bytes": 21010,
+   "sha256": "b57ddd55529c1194dd8ab026d931a793b9b732daa43689da13c4758b40655278"
+  }
+ ],
+ "frozen_v523_src_referenced": [
+  {
+   "path": "/workspace/ccsra-v523/src/claim_firewall_v5_2.py",
+   "sha256": "d6edff2dd23559eb2fef939dbea14b6b181b63d2dd5be9ac499ccdc4a6271c68"
+  },
+  {
+   "path": "/workspace/ccsra-v523/src/module_a_coreno_ode_v5_2.py",
+   "sha256": "4811ec9ae5e2f06a38825acf12a5fad08032d681c53302749d10da577701ed1a"
+  },
+  {
+   "path": "/workspace/ccsra-v523/src/module_b_ccsra_reservoir_v5_2.py",
+   "sha256": "1b798bcaadb1ccc6f99cceb9d4505f6cff78ccb1fa7c636edf00cfc740c3a321"
+  },
+  {
+   "path": "/workspace/ccsra-v523/src/v5_2_preregistered_audit.py",
+   "sha256": "50e1e80eab9cd839ec0f9d0a802f92bbfb5cadb8bfb05f94894a5eff21561a93"
+  }
+ ],
+ "v524_referenced": {
+  "results/stage1_v524_OC_deviation_run.json": "a45b63eb6e4d9392cc2c2d6f365d58da1371ebd9bc8b0b62ca7bd3fc53b0fe1a",
+  "manifest/FREEZE_MANIFEST.json": "25b91a5fbe6d8d91ec09a6b14ce9389857962583d49a87d037a68895ee0c1588"
+ },
+ "provenance_discrepancy_verbatim": "prereg: 'inherited unchanged from frozen v5.2.4 manifest (a45b63eb...)' -> a45b63eb... is the SHA of results/stage1_v524_OC_deviation_run.json, not of FREEZE_MANIFEST.json (25b91a5f...)",
+ "post_hoc_note": "2D lam/W grid expansion (0.10->0.02, n_lam 7->10) decided after v5.2.4 F2 MLE lam/W 0.094-0.133 < 0.10 edge (~51 h fallback). F2 = confirmatory value on post-hoc expanded 2D grid + fresh data seeds. Bootstrap seeds 20261201..20261700 overlap v5.2.3/v5.2.4 ranges.",
+ "non_retroactivity": "Freezes v5.2.5 artifacts only; does not retroactively preregister earlier versions. Frozen v5.2/v5.2.3/v5.2.4 untouched."
+}
